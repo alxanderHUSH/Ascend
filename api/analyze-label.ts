@@ -113,7 +113,15 @@ async function authorise(request: Request): Promise<Response | null> {
       },
       503,
     )
-  if (!email || !allowed.includes(email)) return json({ error: 'This account is not allowed to use label scanning.' }, 403)
+  if (!email || !allowed.includes(email))
+    return json(
+      {
+        error: email
+          ? `You're signed in as ${email}, which isn't in ALLOWED_EMAILS. Put exactly that address in Vercel and redeploy.`
+          : 'This account has no email address, so it cannot be allowed for label scanning.',
+      },
+      403,
+    )
   return null
 }
 
