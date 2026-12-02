@@ -1,0 +1,344 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { format } from 'date-fns'
+import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, Salad, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Bar, Card, CardHeader, cx, Note, Stat } from '../../components/ui'
+import { db } from '../../lib/db'
+import { dayKey, parseDay, weekDays } from '../../lib/dates'
+import { useWhy } from '../../lib/settings'
+import type { Settings } from '../../lib/types'
+
+/* ---------------- Daily focus ---------------- */
+
+const GENERAL = [
+  'Take a moment to check in with yourself today.',
+  'Consistency matters more than perfection.',
+  'Focus on what you can control today.',
+  'A short session still counts. Showing up is the habit.',
+  'Rest is part of the plan, not a break from it.',
+  'One good choice at a time is how the long game is won.',
+]
+
+function hash(s: string) {
+  let h = 0
+  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return Math.abs(h)
+}
+
+export function MotivationCard() {
+  const why = useWhy()
+  if (!why) return <Card className="min-h-28">{null}</Card>
+
+  const own = [
+    why.whyStarted && { lead: 'Why you started', text: why.whyStarted },
+    why.lowMotivation && { lead: 'Your reminder to yourself', text: why.lowMotivation },
+    why.accomplish && { lead: "What you're working toward", text: why.accomplish },
+    why.motivates && { lead: 'What drives you', text: why.motivates },
+  ].filter(Boolean) as { lead: string; text: string }[]
+
+  const today = dayKey()
+  // Alternate between the user's own words and a general focus line, stable for the whole day.
+  const pool = own.length ? (hash(today) % 3 === 2 ? null : own) : null
+  const pick = pool ? pool[hash(today + 'w') % pool.length] : null
+  const general = GENERAL[hash(today) % GENERAL.length]
+
+  return (
+    <Card className="relative overflow-hidden border-accent/30">
+      <div className="absolute inset-y-0 left-0 w-1 bg-accent" />
+      <div className="flex items-start gap-3 pl-2">
+        <Sparkles className="mt-0.5 size-[18px] shrink-0 text-accent" />
+        <div className="min-w-0 flex-1">
+          {pick ? (
+            <>
+              <p className="text-xs font-bold uppercase tracking-wider text-text-2">{pick.lead}</p>
+              <blockquote className="mt-1 font-display text-lg font-bold leading-snug">“{pick.text}”</blockquote>
+            </>
+          ) : (
+            <p className="font-display text-lg font-bold leading-snug">{general}</p>
+          )}
+          {!own.length && (
+            <Link to="/why" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+              Write your WHY so this speaks in your own words <ChevronRight className="size-4" />
+            </Link>
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+/* ---------------- Workout ---------------- */
+
+export function WorkoutCard({ settings }: { settings: Settings }) {
+  const today = dayKey()
+  const week = weekDays()
+  const todays = useLiveQuery(() => db.workouts.where('date').equals(today).toArray(), [today])
+  const weekCount = useLiveQuery(
+    () => db.workouts.where('date').between(week[0], week[6], true, true).count(),
+    [week[0]],
+  )
+  return (
+    <Card>
+      <CardHeader
+        icon={<Dumbbell />}
+        title="Workout"
+        action={
+          <Link to="/training" className="text-xs font-semibold text-accent">
+            Training
+          </Link>
+        }
+      />
+      {todays && todays.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {todays.map((w) => (
+            <li key={w.id} className="rounded-lg bg-bg-2 px-3 py-2">
+              <div className="text-sm font-semibold">{w.name}</div>
+              <div className="text-xs text-text-2">
+                {w.kind === 'cardio' ? 'Cardio' : 'Strength'}
+                {w.durationMin ? ` · ${w.durationMin} min` : ''}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Note>No workout logged today. Workout and cardio logging open in the next build stage.</Note>
+      )}
+      <div className="mt-4 border-t border-line pt-3">
+        <div className="mb-1.5 flex justify-between text-xs">
+          <span className="text-text-2">This week</span>
+          <span className="tabular font-semibold">
+            {weekCount ?? 0} <span className="text-text-2">/ {settings.goals.workoutsPerWeek} planned</span>
+          </span>
+        </div>
+        <Bar value={weekCount ?? 0} max={settings.goals.workoutsPerWeek} label="Workouts this week" />
+      </div>
+    </Card>
+  )
+}
+
+/* ---------------- Nutrition ---------------- */
+
+export function NutritionCard({ settings }: { settings: Settings }) {
+  const today = dayKey()
+  const entries = useLiveQuery(() => db.food.where('date').equals(today).toArray(), [today])
+  const g = settings.goals
+  const sum = (k: 'calories' | 'proteinG' | 'carbsG' | 'fatG') => entries?.reduce((s, e) => s + (e[k] || 0), 0) ?? 0
+  const fiber = entries?.reduce((s, e) => s + (e.fiberG || 0), 0) ?? 0
+  const macros = [
+    { label: 'Protein', v: sum('proteinG'), goal: g.proteinG },
+    { label: 'Carbs', v: sum('carbsG'), goal: g.carbsG },
+    { label: 'Fat', v: sum('fatG'), goal: g.fatG },
+    { label: 'Fiber', v: fiber, goal: g.fiberG },
+  ]
+  const kcal = sum('calories')
+  return (
+    <Card>
+      <CardHeader
+        icon={<Salad />}
+        title="Nutrition"
+        action={
+          <Link to="/nutrition" className="text-xs font-semibold text-accent">
+            Nutrition
+          </Link>
+        }
+      />
+      <div className="flex items-end justify-between">
+        <Stat value={Math.round(kcal).toLocaleString()} unit="kcal" label={g.calories ? `of ${g.calories.toLocaleString()} target` : 'logged today'} />
+      </div>
+      {g.calories ? <div className="mt-2"><Bar value={kcal} max={g.calories} label="Calories" /></div> : null}
+      <div className="mt-4 grid grid-cols-4 gap-2">
+        {macros.map((m) => (
+          <div key={m.label}>
+            <div className="text-[11px] text-text-2">{m.label}</div>
+            <div className="font-display tabular text-base font-bold">
+              {Math.round(m.v)}
+              <span className="text-xs font-medium text-text-2">{m.goal ? `/${m.goal}` : ''}g</span>
+            </div>
+            {m.goal ? <div className="mt-1"><Bar value={m.v} max={m.goal} label={m.label} /></div> : null}
+          </div>
+        ))}
+      </div>
+      {entries && entries.length === 0 && (
+        <p className="mt-3 text-xs text-text-2">
+          Food logging opens in the next build stage.
+          {!g.calories && ' Targets are optional; set your own in Profile → Goals.'}
+        </p>
+      )}
+    </Card>
+  )
+}
+
+/* ---------------- Apple Health activity ---------------- */
+
+export function ActivityCard() {
+  const today = dayKey()
+  const metrics = useLiveQuery(() => db.healthDaily.where('date').equals(today).toArray(), [today])
+  const get = (m: string) => metrics?.find((x) => x.metric === m)?.value
+  if (metrics && metrics.length === 0) {
+    return (
+      <Card>
+        <CardHeader icon={<Activity />} title="Activity" />
+        <Note>
+          Steps, active energy and exercise minutes come from Apple Health through the Forge iPhone app. Nothing is
+          estimated here, so this stays empty until you connect it.
+        </Note>
+      </Card>
+    )
+  }
+  const tiles = [
+    { label: 'Steps', v: get('steps'), fmt: (n: number) => Math.round(n).toLocaleString() },
+    { label: 'Active energy', v: get('active_kcal'), fmt: (n: number) => `${Math.round(n)} kcal` },
+    { label: 'Exercise', v: get('exercise_min'), fmt: (n: number) => `${Math.round(n)} min` },
+    { label: 'Distance', v: get('distance_km'), fmt: (n: number) => `${n.toFixed(1)} km` },
+  ]
+  return (
+    <Card>
+      <CardHeader icon={<Activity />} title="Activity" meta="Apple Health" />
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map((t) => (
+          <div key={t.label} className="rounded-lg bg-bg-2 px-3 py-2">
+            <div className="text-[11px] text-text-2">{t.label}</div>
+            <div className="font-display tabular text-lg font-bold">{t.v == null ? '–' : t.fmt(t.v)}</div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+export function HealthStatusCard() {
+  const last = useLiveQuery(() => db.healthDaily.orderBy('updatedAt').last(), [])
+  return (
+    <Card>
+      <CardHeader icon={<HeartPulse />} title="Apple Health" />
+      <div className="flex items-center gap-2">
+        <span className={cx('size-2 rounded-full', last ? 'bg-good' : 'bg-text-2/50')} />
+        <span className="text-sm font-semibold">{last ? 'Connected' : 'Not connected'}</span>
+      </div>
+      <p className="mt-2 text-sm text-text-2">
+        {last
+          ? `Last synced ${format(last.updatedAt, 'MMM d, h:mm a')}`
+          : 'Apple only allows Health data to be read by a native iPhone app. The Forge iPhone app (next stages) asks for your permission and syncs here.'}
+      </p>
+      <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+        Connection details <ChevronRight className="size-4" />
+      </Link>
+    </Card>
+  )
+}
+
+/* ---------------- Weekly consistency ---------------- */
+
+export function ConsistencyCard({ settings }: { settings: Settings }) {
+  const days = weekDays()
+  const today = dayKey()
+  const data = useLiveQuery(async () => {
+    const [workouts, water, logs, habits] = await Promise.all([
+      db.workouts.where('date').between(days[0], days[6], true, true).toArray(),
+      db.water.where('date').between(days[0], days[6], true, true).toArray(),
+      db.habitLogs.where('date').between(days[0], days[6], true, true).toArray(),
+      db.habits.toArray(),
+    ])
+    const active = new Set(habits.filter((h) => !h.archived).map((h) => h.id))
+    return days.map((d) => {
+      const waterMl = water.filter((w) => w.date === d).reduce((s, w) => s + w.ml, 0)
+      const done = logs.filter((l) => l.date === d && l.done && active.has(l.habitId)).length
+      return {
+        date: d,
+        trained: workouts.some((w) => w.date === d),
+        water: waterMl >= settings.goals.waterMl,
+        habits: active.size ? done / active.size : null,
+      }
+    })
+  }, [days[0], settings.goals.waterMl])
+
+  const rows: { label: string; key: 'trained' | 'water' | 'habits' }[] = [
+    { label: 'Training', key: 'trained' },
+    { label: 'Water goal', key: 'water' },
+    { label: 'Habits', key: 'habits' },
+  ]
+  const trained = data?.filter((d) => d.trained).length ?? 0
+  const watered = data?.filter((d) => d.water).length ?? 0
+
+  return (
+    <Card>
+      <CardHeader icon={<CalendarCheck />} title="This week" />
+      <div className="grid grid-cols-[72px_repeat(7,1fr)] items-center gap-x-1.5 gap-y-2">
+        <span />
+        {days.map((d) => (
+          <span key={d} className={cx('text-center text-[11px] font-semibold', d === today ? 'text-accent' : 'text-text-2')}>
+            {format(parseDay(d), 'EEEEE')}
+          </span>
+        ))}
+        {rows.map((r) => (
+          <Row key={r.key} label={r.label} cells={data?.map((d) => ({ date: d.date, v: d[r.key] })) ?? []} today={today} />
+        ))}
+      </div>
+      <p className="mt-3 border-t border-line pt-3 text-xs text-text-2">
+        <b className="text-text">{trained}</b> training day{trained === 1 ? '' : 's'} · water goal met{' '}
+        <b className="text-text">{watered}</b>×. Every check here is progress.
+      </p>
+    </Card>
+  )
+}
+
+function Row({ label, cells, today }: { label: string; cells: { date: string; v: boolean | number | null }[]; today: string }) {
+  return (
+    <>
+      <span className="text-xs text-text-2">{label}</span>
+      {cells.map((c) => {
+        const future = c.date > today
+        const level = typeof c.v === 'number' ? c.v : c.v ? 1 : 0
+        return (
+          <span
+            key={c.date}
+            title={`${format(parseDay(c.date), 'EEE d')}: ${typeof c.v === 'number' ? `${Math.round(c.v * 100)}% of habits` : c.v ? 'yes' : '—'}`}
+            className={cx('mx-auto h-6 w-full max-w-8 rounded-[5px]', future ? 'border border-dashed border-line' : level === 0 && 'bg-track')}
+            style={!future && level > 0 ? { background: 'var(--accent)', opacity: 0.35 + level * 0.65 } : undefined}
+          />
+        )
+      })}
+    </>
+  )
+}
+
+/* ---------------- Reminders ---------------- */
+
+export function RemindersCard({ settings }: { settings: Settings }) {
+  const now = new Date()
+  const hhmm = format(now, 'HH:mm')
+  const upcoming = settings.reminders
+    .filter((r) => r.enabled && r.days.includes(now.getDay()) && r.time >= hhmm)
+    .sort((a, b) => a.time.localeCompare(b.time))
+  return (
+    <Card>
+      <CardHeader
+        icon={<Bell />}
+        title="Reminders"
+        action={
+          <Link to="/profile#reminders" className="text-xs font-semibold text-accent">
+            Edit
+          </Link>
+        }
+      />
+      {upcoming.length ? (
+        <ul className="flex flex-col divide-y divide-line">
+          {upcoming.slice(0, 4).map((r) => (
+            <li key={r.id} className="flex items-center gap-3 py-2">
+              <span className="w-16 font-display tabular text-sm font-bold">
+                {format(new Date(`2000-01-01T${r.time}`), 'h:mm a')}
+              </span>
+              <span className="text-sm">{r.label}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Note>{settings.reminders.length ? 'Nothing else scheduled for today.' : 'No reminders set up yet.'}</Note>
+      )}
+      <p className="mt-3 text-[11px] text-text-2">
+        This is your schedule. Phone and watch notifications are switched on in a later stage.
+      </p>
+    </Card>
+  )
+}
+

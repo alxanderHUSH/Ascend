@@ -1,0 +1,112 @@
+# Forge: personal fitness, nutrition & performance
+
+One connected app for training, nutrition, hydration, recovery, habits, Apple Health and an AI accountability coach.
+Built in stages; this README tracks what works today and what is next.
+
+## Status
+
+| Stage | Scope | State |
+|---|---|---|
+| 1 | Stack, design system, themes, navigation, dashboard, storage, accounts | **Done** |
+| 2 | Workouts, strength progression, cardio, nutrition, water, grocery, meal planning | Next |
+| 3 | Apple Health / HealthKit via native iOS app | Planned |
+| 4 | Progress, photos, body composition, recovery, habit calendar | Planned |
+| 5 | AI Coach, check-ins, notifications | Planned |
+| 6 | Weekly/monthly reports, Apple Watch companion | Planned |
+| 7 | Full testing & refinement | Planned |
+
+**Working in Stage 1:** onboarding, Black/Red and Blue/White themes (+ match-device), sidebar (desktop) / bottom nav (mobile),
+customisable dashboard (show/hide/reorder cards), water tracking (quick-add sizes, custom amounts, undo, delete, 7-day trend),
+habits (create/rename/reorder/delete, daily check-off), sleep & recovery check-ins (hours, quality, energy, soreness, notes),
+weekly consistency grid, My WHY (autosaves; feeds the daily focus card), goals and units, reminder schedule,
+JSON export/restore, delete-all, optional cloud sign-in + sync.
+
+**Honestly not working yet:** workout/food logging (Stage 2; the dashboard cards read real tables but there is no entry UI yet),
+Apple Health (Stage 3), AI Coach replies (Stage 5), notification delivery (Stage 5).
+
+## Architecture
+
+```
+            ┌─────────────────────────── one React + TypeScript codebase ───────────────────────────┐
+            │                                                                                       │
+ Desktop / laptop browser          iPhone home-screen PWA            iPhone native app (Capacitor, Stage 3)
+            │                                │                                │  + HealthKit plugin (Swift)
+            └───────────── IndexedDB (Dexie) local-first store on each device ┘          │
+                                         │   ▲                                           │ writes Apple Health
+                               sync.ts   ▼   │  (when signed in)                         │ records locally,
+                         Supabase: Auth · Postgres `records` (RLS) · private Storage     │ then they sync
+                                         ▲                                               │
+                                         └──── Edge Function: AI Coach (Stage 5, holds the AI API key)
+```
+
+- **Frontend:** React 19, TypeScript, Vite, Tailwind v4 (theme tokens as CSS variables), lucide icons,
+  Inter + Manrope bundled locally (no Google requests), Recharts for the trend charts in later stages.
+- **Storage:** IndexedDB via Dexie is the source of truth on each device: instant, offline, persistent.
+  All writes go through `save()`/`remove()` in `src/lib/db.ts`, which stamp `updatedAt` and record deletions.
+- **Cloud (optional):** Supabase Auth (email + password) and one `records` table. Row-level security restricts every row to its owner.
+  Sync is two-way and last-write-wins. The pull cursor is a server-side timestamp, so device clock drift can't lose changes.
+- **De-duplication:** Apple Health rows will use ids derived from HealthKit UUIDs (`hk_<uuid>`), and habit logs use
+  `<habitId>_<date>`, so re-imports and multiple devices converge on one record.
+- **Units:** stored metric, converted for display.
+
+### Why this stack
+HealthKit is only reachable from native iOS code. A web-first codebase wrapped with **Capacitor** gives:
+the full desktop experience, an installable phone app today (PWA), and a real App-Store-style iOS app
+later that runs the *same* UI plus a native HealthKit bridge, with no second app to maintain. The Apple Watch companion
+(Stage 6) must be SwiftUI/watchOS regardless of stack; it shares data via the iOS app.
+
+## Run locally
+
+```bash
+npm install
+```
+```bash
+npm run dev
+```
+Open http://localhost:5173.
+
+## Put it on your phone (now)
+
+The app is a Progressive Web App. Deploy the `dist/` folder to any HTTPS static host (Vercel, Netlify and Cloudflare Pages
+all have free tiers). For example, with Vercel:
+
+```bash
+npm run build
+```
+```bash
+npx vercel deploy dist --prod
+```
+
+Then on iPhone open the URL in **Safari → Share → Add to Home Screen**. Forge opens full-screen with its own icon and works offline.
+Note: data in a home-screen app lives on that phone. Turn on cloud sync (below) to share it with your computer.
+
+## Cloud sync setup (optional)
+
+1. Create a free project at supabase.com.
+2. SQL editor → run `supabase/migrations/0001_init.sql` (tables, RLS policies, private photo bucket, delete function).
+3. Authentication → Providers → Email: enabled. Under URL configuration add your deployed URL.
+4. Copy `.env.example` to `.env.local` and fill in Project URL + anon public key (Project Settings → API).
+   The anon key is safe to ship. RLS is what protects data. **Never** put the `service_role` key in the app.
+5. Rebuild/redeploy. Profile → Account & sync now shows sign-in.
+
+## Apple Health plan (Stage 3)
+
+- Add Capacitor (`@capacitor/ios`) to wrap this app; enable the HealthKit capability and add
+  `NSHealthShareUsageDescription` to Info.plist.
+- A small Swift plugin (or a maintained HealthKit Capacitor plugin) requests read permission per category the user selects,
+  then runs `HKAnchoredObjectQuery` per type so each sync fetches only new/changed samples (anchors stored locally),
+  plus background delivery to refresh after Watch workouts.
+- Imported data → `healthDaily` (daily aggregates via `HKStatisticsCollectionQuery`), `workouts` (with HK UUID, route, HR),
+  and `sleep` (stages when present), all marked `source: 'apple_health'`.
+- **Requirements you'll need:** a Mac with Xcode (or a cloud Mac build service), an iPhone, and an Apple Developer
+  account ($99/year) to install on your phone beyond 7-day free provisioning and to use TestFlight.
+
+## Project layout
+
+```
+src/lib/          db (Dexie schema), settings, sync, auth, backup, dates, units
+src/components/   Layout (sidebar / bottom nav), CoachSheet, ui primitives
+src/features/     water, sleep, habits, dashboard cards
+src/pages/        Dashboard, Profile, Why, Onboarding, Upcoming (stage placeholders)
+supabase/         SQL migration
+```

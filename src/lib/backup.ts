@@ -1,0 +1,54 @@
+import { db, SYNCED_TABLES } from './db'
+
+const FORMAT = 'forge-backup'
+const VERSION = 1
+
+/** Full JSON export of every user table. Photos (Stage 4) are exported separately. */
+export async function exportAll(): Promise<Blob> {
+  const tables: Record<string, unknown[]> = {}
+  for (const t of SYNCED_TABLES) tables[t] = await db.table(t).toArray()
+  const payload = { format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(), tables }
+  return new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Restore a backup. Records are merged by id; the newer `updatedAt` wins. */
+export async function importAll(file: File): Promise<number> {
+  const data = JSON.parse(await file.text())
+  if (data?.format !== FORMAT || typeof data.tables !== 'object') {
+    throw new Error('This file is not a Forge backup.')
+  }
+  let count = 0
+  await db.transaction('rw', SYNCED_TABLES.map((t) => db.table(t)), async () => {
+    for (const t of SYNCED_TABLES) {
+      const rows = (data.tables[t] ?? []) as { id: string; updatedAt: number }[]
+      for (const row of rows) {
+        if (!row?.id) continue
+        const existing = await db.table(t).get(row.id)
+        if (!existing || (existing.updatedAt ?? 0) <= (row.updatedAt ?? 0)) {
+          await db.table(t).put(row)
+          count++
+        }
+      }
+    }
+  })
+  return count
+}
+
+/** Permanently erase everything stored on this device. */
+export async function wipeLocal() {
+  await db.delete()
+  try {
+    localStorage.removeItem('forge.theme')
+  } catch {
+    /* ignore */
+  }
+}
