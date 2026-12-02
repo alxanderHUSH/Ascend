@@ -166,7 +166,10 @@ export async function GET(request: Request): Promise<Response> {
   const data = (await res.json()) as { foods?: UsdaFood[] }
   const seen = new Set<string>()
   const results: FoodResult[] = []
-  for (const f of data.foods ?? []) {
+  // Foundation (minimally processed reference foods) → SR Legacy → Branded; stable within each.
+  const rank = (t: string) => (t === 'Foundation' ? 0 : t === 'Branded' ? 2 : 1)
+  const foods = [...(data.foods ?? [])].sort((a, b) => rank(a.dataType) - rank(b.dataType))
+  for (const f of foods) {
     const r = normalise(f)
     if (!r) continue
     const key = `${r.name}|${r.brand ?? ''}`.toLowerCase()
@@ -174,7 +177,5 @@ export async function GET(request: Request): Promise<Response> {
     seen.add(key)
     results.push(r)
   }
-  // Generic reference foods before branded products, otherwise keep USDA relevance order.
-  results.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'generic' ? -1 : 1))
   return json({ results: results.slice(0, 30) }, 200, true)
 }
