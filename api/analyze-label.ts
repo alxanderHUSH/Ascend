@@ -98,10 +98,12 @@ async function authorise(request: Request): Promise<Response | null> {
   } catch {
     return json({ error: 'Could not verify your sign-in. Try again.' }, 502)
   }
+  // Forgiving parsing: commas, semicolons or spaces between emails; quotes ignored.
   const allowed = (process.env.ALLOWED_EMAILS ?? '')
-    .split(',')
+    .replace(/["'<>]/g, ' ')
+    .split(/[\s,;]+/)
     .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
+    .filter((e) => e.includes('@'))
   if (!allowed.length)
     return json({ error: 'Label scanning is not set up yet: ALLOWED_EMAILS is missing on the server.' }, 503)
   if (!email || !allowed.includes(email)) return json({ error: 'This account is not allowed to use label scanning.' }, 403)
