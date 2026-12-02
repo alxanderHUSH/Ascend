@@ -5,7 +5,13 @@ import { useApplyTheme, useSettings } from './lib/settings'
 import { Dashboard } from './pages/Dashboard'
 import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/Profile'
-import { NutritionPage, ProgressPage } from './pages/Upcoming'
+import { ProgressPage } from './pages/Upcoming'
+import { FoodLogPage } from './features/nutrition/FoodLog'
+import { FoodsPage } from './features/nutrition/Foods'
+import { GroceryPage } from './features/nutrition/Grocery'
+import { LabelScanPage } from './features/nutrition/LabelScan'
+import { MealPlanPage } from './features/nutrition/MealPlan'
+import { NutritionLayout } from './features/nutrition/NutritionLayout'
 import { CardioPage } from './features/training/Cardio'
 import { HistoryPage } from './features/training/History'
 import { ExerciseDetail, LibraryPage } from './features/training/Library'
@@ -40,7 +46,13 @@ export default function App() {
                 <Route path="history" element={<HistoryPage settings={settings} />} />
                 <Route path="workout/:id" element={<WorkoutEditor />} />
               </Route>
-              <Route path="nutrition" element={<NutritionPage />} />
+              <Route path="nutrition" element={<NutritionLayout />}>
+                <Route index element={<FoodLogPage settings={settings} />} />
+                <Route path="foods" element={<FoodsPage />} />
+                <Route path="scan" element={<LabelScanPage />} />
+                <Route path="plan" element={<MealPlanPage />} />
+                <Route path="grocery" element={<GroceryPage />} />
+              </Route>
               <Route path="progress" element={<ProgressPage />} />
               <Route path="profile" element={<ProfilePage settings={settings} />} />
               <Route path="why" element={<WhyPage />} />

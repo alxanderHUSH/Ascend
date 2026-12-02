@@ -195,16 +195,105 @@ export interface Workout extends BaseRecord {
 }
 
 /** Defined now so the dashboard can read it; the logging UI ships in Stage 2. */
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+
+/** Nutrients for a fixed amount of food (per 100 g on a Food, or totals on an entry). */
+export interface Nutrients {
+  calories: number
+  proteinG: number
+  carbsG: number
+  fatG: number
+  fiberG: number | null
+  sugarG?: number | null
+  sodiumMg?: number | null
+}
+
+export type FoodSource = 'usda' | 'label' | 'custom'
+export type GroceryCategory =
+  | 'Produce'
+  | 'Meat & seafood'
+  | 'Dairy & eggs'
+  | 'Grains & bread'
+  | 'Pantry'
+  | 'Frozen'
+  | 'Drinks'
+  | 'Other'
+
+export interface ServingOption {
+  label: string
+  grams: number
+}
+
+/** A food the user has used, saved or added. Nutrients are stored per 100 g so any gram amount can be computed. */
+export interface Food extends BaseRecord {
+  name: string
+  brand: string | null
+  source: FoodSource
+  /** USDA FoodData Central id, when it came from the database. */
+  sourceId: string | null
+  /** 'generic' = USDA Foundation / SR Legacy reference foods; 'branded' = packaged products. */
+  kind: 'generic' | 'branded' | 'custom'
+  per100g: Nutrients
+  servings: ServingOption[]
+  ingredients: string | null
+  /** On the user's own "My food list" (meal planning only picks from these). */
+  onMyList: boolean
+  favorite: boolean
+  category: GroceryCategory
+  lastUsedAt: number | null
+}
+
 export interface FoodEntry extends BaseRecord {
   date: string
-  meal: 'breakfast' | 'lunch' | 'dinner' | 'snack'
+  meal: Meal
   name: string
+  /** Human readable amount, e.g. "150 g" or "1 cup (240 g)". */
   serving: string
   calories: number
   proteinG: number
   carbsG: number
   fatG: number
   fiberG: number | null
+  /** Set when logged from a saved food; totals above are already computed for `grams`. */
+  foodId?: string | null
+  grams?: number | null
+}
+
+export interface SavedMealItem {
+  foodId: string | null
+  name: string
+  grams: number | null
+  serving: string
+  nutrients: Nutrients
+}
+
+export interface SavedMeal extends BaseRecord {
+  name: string
+  items: SavedMealItem[]
+}
+
+export interface GroceryItem {
+  id: string
+  name: string
+  qty: string
+  category: GroceryCategory
+  checked: boolean
+  foodId?: string | null
+}
+
+export interface GroceryList extends BaseRecord {
+  name: string
+  items: GroceryItem[]
+  /** Reusable lists stay in the "saved" section; the active one is shown first. */
+  active: boolean
+}
+
+/** One planned food in the weekly meal plan. */
+export interface PlannedMeal extends BaseRecord {
+  date: string
+  meal: Meal
+  foodId: string
+  grams: number
 }
 
 /** Daily Apple Health aggregates (Stage 3). Only ever written by the iOS HealthKit bridge. */

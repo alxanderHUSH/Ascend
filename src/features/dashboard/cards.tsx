@@ -171,7 +171,7 @@ export function NutritionCard({ settings }: { settings: Settings }) {
         title="Nutrition"
         action={
           <Link to="/nutrition" className="text-xs font-semibold text-accent">
-            Nutrition
+            Log food
           </Link>
         }
       />
@@ -193,8 +193,11 @@ export function NutritionCard({ settings }: { settings: Settings }) {
       </div>
       {entries && entries.length === 0 && (
         <p className="mt-3 text-xs text-text-2">
-          Food logging opens in the next build stage.
-          {!g.calories && ' Targets are optional; set your own in Profile → Goals.'}
+          Nothing logged yet today.{' '}
+          <Link to="/nutrition" className="font-semibold text-accent">
+            Log food
+          </Link>
+          {!g.calories && ' · Targets are optional; set your own in Profile → Goals.'}
         </p>
       )}
     </Card>

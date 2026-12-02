@@ -1,7 +1,11 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   BaseRecord,
+  Food,
   FoodEntry,
+  GroceryList,
+  PlannedMeal,
+  SavedMeal,
   Habit,
   HabitLog,
   HealthDaily,
@@ -33,6 +37,10 @@ class AscendDB extends Dexie {
   healthDaily!: EntityTable<HealthDaily, 'id'>
   exercises!: EntityTable<Exercise, 'id'>
   routines!: EntityTable<Routine, 'id'>
+  foods!: EntityTable<Food, 'id'>
+  savedMeals!: EntityTable<SavedMeal, 'id'>
+  groceryLists!: EntityTable<GroceryList, 'id'>
+  mealPlan!: EntityTable<PlannedMeal, 'id'>
   tombstones!: EntityTable<Tombstone, 'key'>
   meta!: EntityTable<SyncMeta, 'key'>
 
@@ -57,6 +65,14 @@ class AscendDB extends Dexie {
       routines: 'id, order, updatedAt',
       workouts: 'id, date, kind, status, routineId, updatedAt',
     })
+    // Stage 2B: nutrition.
+    this.version(3).stores({
+      food: 'id, date, meal, foodId, updatedAt',
+      foods: 'id, name, sourceId, lastUsedAt, updatedAt',
+      savedMeals: 'id, name, updatedAt',
+      groceryLists: 'id, updatedAt',
+      mealPlan: 'id, date, foodId, updatedAt',
+    })
   }
 }
 
@@ -75,6 +91,10 @@ export const SYNCED_TABLES = [
   'healthDaily',
   'exercises',
   'routines',
+  'foods',
+  'savedMeals',
+  'groceryLists',
+  'mealPlan',
 ] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 

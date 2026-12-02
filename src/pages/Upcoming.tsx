@@ -38,22 +38,6 @@ export function UpcomingPage({
   )
 }
 
-export const NutritionPage = () => (
-  <UpcomingPage
-    title="Nutrition"
-    subtitle="Food logging, grocery planning and meal plans"
-    stage="Stage 2"
-    items={[
-      { title: 'Food log', body: 'Breakfast, lunch, dinner and snacks with calories, protein, carbs, fat and fiber.' },
-      { title: 'Saved foods & meals', body: 'Save what you eat often, copy previous meals, edit or delete entries.' },
-      { title: 'My food list', body: 'Your own list of foods you want to eat. Left empty for you to fill in.' },
-      { title: 'Grocery list', body: 'Categorised, checkable and reusable, built manually or from your meal plan.' },
-      { title: 'Weekly meal plan', body: 'Plan meals from your own food list; ingredients flow to the grocery list.' },
-      { title: 'Daily & weekly overview', body: 'Totals against the targets you choose, without guilt for missed numbers.' },
-    ]}
-  />
-)
-
 export const ProgressPage = () => (
   <UpcomingPage
     title="Progress"
