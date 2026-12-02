@@ -152,7 +152,17 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'Send a photo or an ingredient list.' }, 400)
   }
 
-  const client = new Anthropic()
+  // Tolerate copy/paste artefacts: surrounding quotes, spaces or line breaks.
+  const apiKey = process.env.ANTHROPIC_API_KEY.trim().replace(/^["']+|["']+$/g, '').trim()
+  if (!apiKey.startsWith('sk-ant-'))
+    return json(
+      {
+        error:
+          'ANTHROPIC_API_KEY in Vercel doesn’t look like a Claude API key (they start with “sk-ant-”). Create one at console.anthropic.com → API Keys and paste the whole key.',
+      },
+      503,
+    )
+  const client = new Anthropic({ apiKey })
   const format = zodOutputFormat(LabelAnalysis)
   try {
     const response = await client.beta.messages.create({
@@ -174,7 +184,17 @@ export async function POST(request: Request): Promise<Response> {
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return json({ error: 'Too many requests right now. Try again in a minute.' }, 429)
     if (err instanceof Anthropic.AuthenticationError)
-      return json({ error: 'The server’s Claude API key is invalid. Check ANTHROPIC_API_KEY in Vercel.' }, 503)
+      return json(
+        {
+          error:
+            'Claude rejected the API key. Make sure ANTHROPIC_API_KEY holds the full key (copied when it was created) and that the key has not been deleted in console.anthropic.com.',
+        },
+        503,
+      )
+    if (err instanceof Anthropic.PermissionDeniedError)
+      return json({ error: 'This Claude API key is not allowed to use this model. Check the key’s workspace in console.anthropic.com.' }, 503)
+    if (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message))
+      return json({ error: 'Your Claude API account has no credit. Add credit at console.anthropic.com → Billing.' }, 503)
     if (err instanceof Anthropic.APIError) return json({ error: `Claude API error (${err.status ?? 'network'}). Try again.` }, 502)
     return json({ error: 'Something went wrong analysing the label.' }, 500)
   }
