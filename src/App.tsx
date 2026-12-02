@@ -5,7 +5,14 @@ import { useApplyTheme, useSettings } from './lib/settings'
 import { Dashboard } from './pages/Dashboard'
 import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/Profile'
-import { NutritionPage, ProgressPage, TrainingPage } from './pages/Upcoming'
+import { NutritionPage, ProgressPage } from './pages/Upcoming'
+import { CardioPage } from './features/training/Cardio'
+import { HistoryPage } from './features/training/History'
+import { ExerciseDetail, LibraryPage } from './features/training/Library'
+import { TrainingOverview } from './features/training/Overview'
+import { RoutineEditor, RoutinesPage } from './features/training/Routines'
+import { TrainingLayout } from './features/training/TrainingLayout'
+import { WorkoutEditor } from './features/training/WorkoutEditor'
 import { WhyPage } from './pages/Why'
 
 export default function App() {
@@ -23,7 +30,16 @@ export default function App() {
           <Routes>
             <Route element={<AppLayout />}>
               <Route index element={<Dashboard settings={settings} />} />
-              <Route path="training" element={<TrainingPage />} />
+              <Route path="training" element={<TrainingLayout />}>
+                <Route index element={<TrainingOverview settings={settings} />} />
+                <Route path="routines" element={<RoutinesPage />} />
+                <Route path="routines/:id" element={<RoutineEditor />} />
+                <Route path="library" element={<LibraryPage />} />
+                <Route path="exercise/:id" element={<ExerciseDetail />} />
+                <Route path="cardio" element={<CardioPage settings={settings} />} />
+                <Route path="history" element={<HistoryPage settings={settings} />} />
+                <Route path="workout/:id" element={<WorkoutEditor />} />
+              </Route>
               <Route path="nutrition" element={<NutritionPage />} />
               <Route path="progress" element={<ProgressPage />} />
               <Route path="profile" element={<ProfilePage settings={settings} />} />

@@ -71,6 +71,8 @@ export interface Settings extends BaseRecord {
   waterServingsMl: number[]
   dashboard: DashboardCardPref[]
   reminders: Reminder[]
+  favoriteExercises: string[]
+  cardioActivities: string[] // user-added custom cardio types
 }
 
 export interface Why extends BaseRecord {
@@ -111,16 +113,85 @@ export interface SleepLog extends BaseRecord {
   source: DataSource
 }
 
-/** Defined now so the dashboard can read it; the logging UI ships in Stage 2. */
+/* ---------------- Training ---------------- */
+
+export type MuscleGroup =
+  | 'Chest'
+  | 'Back'
+  | 'Shoulders'
+  | 'Biceps'
+  | 'Triceps'
+  | 'Forearms'
+  | 'Core'
+  | 'Quads'
+  | 'Hamstrings'
+  | 'Glutes'
+  | 'Calves'
+  | 'Full body'
+
+export type Equipment = 'Barbell' | 'Dumbbell' | 'Machine' | 'Cable' | 'Bodyweight' | 'Kettlebell' | 'Band' | 'Other'
+export type ExerciseType = 'Strength' | 'Cardio' | 'Mobility'
+
+/** Built-in exercises live in code (src/data/exercises.ts); custom ones in this table. */
+export interface Exercise extends BaseRecord {
+  name: string
+  muscles: MuscleGroup[] // first entry = primary target
+  equipment: Equipment
+  type: ExerciseType
+  instructions: string
+  videoUrl?: string
+  custom: boolean
+}
+
+export interface SetEntry {
+  id: string
+  weightKg: number | null // null = bodyweight / unweighted
+  reps: number | null
+  done: boolean
+}
+
+export interface WorkoutExercise {
+  id: string
+  exerciseId: string
+  sets: SetEntry[]
+  notes: string
+}
+
+export interface RoutineExercise {
+  id: string
+  exerciseId: string
+  sets: number
+  reps: string // target, e.g. "8-10"
+}
+
+export interface Routine extends BaseRecord {
+  name: string
+  focus: string // e.g. "Push", "Upper body"
+  days: number[] // planned weekdays, 0 = Sunday
+  exercises: RoutineExercise[]
+  order: number
+  archived: boolean
+}
+
 export interface Workout extends BaseRecord {
   date: string
   kind: 'strength' | 'cardio'
   name: string
+  status?: 'active' | 'done' // undefined = done (older/imported records)
   startedAt: number | null
+  endedAt?: number | null
   durationMin: number | null
   notes: string
   source: DataSource
-  externalId?: string
+  externalId?: string // HealthKit workout UUID for de-duplication
+  // strength
+  routineId?: string | null
+  exercises?: WorkoutExercise[]
+  // cardio
+  activity?: string // 'Running' | 'Walking' | 'Cycling' | custom
+  distanceKm?: number | null
+  avgHr?: number | null
+  energyKcal?: number | null
 }
 
 /** Defined now so the dashboard can read it; the logging UI ships in Stage 2. */

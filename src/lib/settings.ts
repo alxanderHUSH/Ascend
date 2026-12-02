@@ -38,6 +38,8 @@ export const DEFAULT_SETTINGS: Settings = {
   waterServingsMl: [237, 355, 500, 710],
   dashboard: DASHBOARD_CARDS.map((c) => ({ id: c.id, visible: true })),
   reminders: [],
+  favoriteExercises: [],
+  cardioActivities: [],
 }
 
 export const EMPTY_WHY: Why = {

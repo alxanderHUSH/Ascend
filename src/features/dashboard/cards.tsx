@@ -1,8 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format } from 'date-fns'
-import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, Salad, Sparkles } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { Bar, Card, CardHeader, cx, Note, Stat } from '../../components/ui'
+import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, Play, Plus, Salad, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CardioSheet } from '../training/Cardio'
+import { formatDistance, formatDuration, isDone, startWorkout, useActiveWorkout } from '../../lib/training'
+import { Bar, Button, Card, CardHeader, cx, Note, SourceBadge, Stat } from '../../components/ui'
 import { db } from '../../lib/db'
 import { dayKey, parseDay, weekDays } from '../../lib/dates'
 import { useWhy } from '../../lib/settings'
@@ -72,11 +75,17 @@ export function MotivationCard() {
 export function WorkoutCard({ settings }: { settings: Settings }) {
   const today = dayKey()
   const week = weekDays()
+  const navigate = useNavigate()
+  const [cardio, setCardio] = useState(false)
   const todays = useLiveQuery(() => db.workouts.where('date').equals(today).toArray(), [today])
+  const active = useActiveWorkout()
+  const routines = useLiveQuery(async () => (await db.routines.toArray()).filter((r) => !r.archived && r.days.includes(new Date().getDay())), [])
   const weekCount = useLiveQuery(
-    () => db.workouts.where('date').between(week[0], week[6], true, true).count(),
+    async () => (await db.workouts.where('date').between(week[0], week[6], true, true).toArray()).filter(isDone).length,
     [week[0]],
   )
+  const done = todays?.filter(isDone) ?? []
+  const planned = routines?.[0]
   return (
     <Card>
       <CardHeader
@@ -88,20 +97,43 @@ export function WorkoutCard({ settings }: { settings: Settings }) {
           </Link>
         }
       />
-      {todays && todays.length > 0 ? (
+      {active ? (
+        <Link to={`/training/workout/${active.id}`} className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2.5">
+          <span className="size-2 rounded-full bg-accent" />
+          <span className="flex-1 text-sm font-semibold">{active.name} in progress</span>
+          <span className="text-xs font-semibold text-accent">Resume</span>
+        </Link>
+      ) : done.length > 0 ? (
         <ul className="flex flex-col gap-2">
-          {todays.map((w) => (
-            <li key={w.id} className="rounded-lg bg-bg-2 px-3 py-2">
-              <div className="text-sm font-semibold">{w.name}</div>
-              <div className="text-xs text-text-2">
-                {w.kind === 'cardio' ? 'Cardio' : 'Strength'}
-                {w.durationMin ? ` · ${w.durationMin} min` : ''}
-              </div>
+          {done.map((w) => (
+            <li key={w.id}>
+              <Link
+                to={w.kind === 'strength' ? `/training/workout/${w.id}` : `/training/cardio#${w.id}`}
+                className="flex items-center gap-2 rounded-lg bg-bg-2 px-3 py-2 hover:bg-card-hover"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{w.kind === 'cardio' ? w.activity ?? w.name : w.name}</span>
+                  <span className="block text-xs text-text-2">
+                    {w.kind === 'cardio' ? formatDistance(w.distanceKm, settings.units.distance) : `${(w.exercises ?? []).length} exercise${(w.exercises ?? []).length === 1 ? "" : "s"}`} · {formatDuration(w.durationMin)}
+                  </span>
+                </span>
+                <SourceBadge source={w.source} />
+              </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <Note>No workout logged today. Workout and cardio logging open in the next build stage.</Note>
+        <Note>{planned ? `${planned.name} is planned for today.` : 'Nothing logged yet today. Rest days count too.'}</Note>
+      )}
+      {!active && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" variant={done.length ? 'secondary' : 'primary'} onClick={async () => navigate(`/training/workout/${await startWorkout(planned)}`)}>
+            <Play /> {planned ? `Start ${planned.name}` : 'Start workout'}
+          </Button>
+          <Button size="sm" onClick={() => setCardio(true)}>
+            <Plus /> Log cardio
+          </Button>
+        </div>
       )}
       <div className="mt-4 border-t border-line pt-3">
         <div className="mb-1.5 flex justify-between text-xs">
@@ -112,6 +144,7 @@ export function WorkoutCard({ settings }: { settings: Settings }) {
         </div>
         <Bar value={weekCount ?? 0} max={settings.goals.workoutsPerWeek} label="Workouts this week" />
       </div>
+      <CardioSheet open={cardio} onClose={() => setCardio(false)} settings={settings} />
     </Card>
   )
 }
@@ -245,7 +278,7 @@ export function ConsistencyCard({ settings }: { settings: Settings }) {
       const done = logs.filter((l) => l.date === d && l.done && active.has(l.habitId)).length
       return {
         date: d,
-        trained: workouts.some((w) => w.date === d),
+        trained: workouts.some((w) => w.date === d && isDone(w)),
         water: waterMl >= settings.goals.waterMl,
         habits: active.size ? done / active.size : null,
       }

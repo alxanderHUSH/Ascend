@@ -12,6 +12,8 @@ import type {
   WaterLog,
   Why,
   Workout,
+  Exercise,
+  Routine,
 } from './types'
 
 /**
@@ -29,6 +31,8 @@ class AscendDB extends Dexie {
   workouts!: EntityTable<Workout, 'id'>
   food!: EntityTable<FoodEntry, 'id'>
   healthDaily!: EntityTable<HealthDaily, 'id'>
+  exercises!: EntityTable<Exercise, 'id'>
+  routines!: EntityTable<Routine, 'id'>
   tombstones!: EntityTable<Tombstone, 'key'>
   meta!: EntityTable<SyncMeta, 'key'>
 
@@ -47,6 +51,12 @@ class AscendDB extends Dexie {
       tombstones: 'key, deletedAt',
       meta: 'key',
     })
+    // Stage 2: custom exercises and routines.
+    this.version(2).stores({
+      exercises: 'id, name, updatedAt',
+      routines: 'id, order, updatedAt',
+      workouts: 'id, date, kind, status, routineId, updatedAt',
+    })
   }
 }
 
@@ -63,6 +73,8 @@ export const SYNCED_TABLES = [
   'workouts',
   'food',
   'healthDaily',
+  'exercises',
+  'routines',
 ] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 

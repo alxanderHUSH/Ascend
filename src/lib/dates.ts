@@ -25,3 +25,17 @@ export const greeting = (d: Date = new Date()) => {
   if (h < 17) return 'Good afternoon'
   return 'Good evening'
 }
+
+export type RangeKey = '7d' | '30d' | '90d' | '6m' | '1y' | 'all'
+export const RANGES: { value: RangeKey; label: string }[] = [
+  { value: '7d', label: '7D' },
+  { value: '30d', label: '30D' },
+  { value: '90d', label: '90D' },
+  { value: '6m', label: '6M' },
+  { value: '1y', label: '1Y' },
+  { value: 'all', label: 'All' },
+]
+const RANGE_DAYS: Record<RangeKey, number> = { '7d': 7, '30d': 30, '90d': 90, '6m': 182, '1y': 365, all: 36500 }
+export const rangeDays = (r: RangeKey) => RANGE_DAYS[r]
+/** First day key included in a range ending today. */
+export const rangeStart = (r: RangeKey, end: Date = new Date()) => (r === 'all' ? '0000-01-01' : dayKey(subDays(end, RANGE_DAYS[r] - 1)))

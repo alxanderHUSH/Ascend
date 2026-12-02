@@ -8,7 +8,8 @@ Built in stages; this README tracks what works today and what is next.
 | Stage | Scope | State |
 |---|---|---|
 | 1 | Stack, design system, themes, navigation, dashboard, storage, accounts | **Done** |
-| 2 | Workouts, strength progression, cardio, nutrition, water, grocery, meal planning | Next |
+| 2A | Training: workout logger, routines, exercise library, PRs, strength charts, cardio, calendar | **Done** |
+| 2B | Nutrition: food log, saved foods/meals, my food list, grocery list, meal planning | Next |
 | 3 | Apple Health / HealthKit via native iOS app | Planned |
 | 4 | Progress, photos, body composition, recovery, habit calendar | Planned |
 | 5 | AI Coach, check-ins, notifications | Planned |
@@ -21,7 +22,13 @@ habits (create/rename/reorder/delete, daily check-off), sleep & recovery check-i
 weekly consistency grid, My WHY (autosaves; feeds the daily focus card), goals and units, reminder schedule,
 JSON export/restore, delete-all, optional cloud sign-in + sync.
 
-**Honestly not working yet:** workout/food logging (Stage 2; the dashboard cards read real tables but there is no entry UI yet),
+**Working in Stage 2A:** strength workout logger (sets × reps × weight, previous performance beside every exercise,
+one-tap repeat of last session, edit/delete any workout), routines/splits with planned weekdays, 75-exercise library
+(search, filter by muscle/type/equipment, favourites, custom exercises with optional demo link), automatic PR detection,
+strength charts (est. 1RM / top set / volume, 7D–All), cardio logging (running, walking, cycling, custom) with pace,
+HR and period-over-period comparison, weekly distance, training calendar (done + planned), full history.
+
+**Honestly not working yet:** food logging (Stage 2B; the dashboard card reads real tables but there is no entry UI yet),
 Apple Health (Stage 3), AI Coach replies (Stage 5), notification delivery (Stage 5).
 
 ## Architecture

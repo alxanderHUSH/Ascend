@@ -38,22 +38,6 @@ export function UpcomingPage({
   )
 }
 
-export const TrainingPage = () => (
-  <UpcomingPage
-    title="Training"
-    subtitle="Strength, cardio and your exercise library"
-    stage="Stage 2"
-    items={[
-      { title: 'Workout logger', body: 'Sets, reps, weight and duration, with your previous performance shown beside each exercise.' },
-      { title: 'Routines & splits', body: 'Build, reorder and reuse routines organised by training day and muscle group.' },
-      { title: 'Exercise library', body: 'Searchable by muscle group, equipment and type, with favourites and instructions.' },
-      { title: 'Personal records', body: 'Automatic PR detection and strength-progression charts per exercise.' },
-      { title: 'Cardio', body: 'Running, walking, cycling and custom activities: duration, distance, pace and heart rate.' },
-      { title: 'Training calendar', body: 'Completed and planned sessions at a glance.' },
-    ]}
-  />
-)
-
 export const NutritionPage = () => (
   <UpcomingPage
     title="Nutrition"
