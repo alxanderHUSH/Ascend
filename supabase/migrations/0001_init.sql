@@ -1,4 +1,4 @@
--- Forge cloud schema. Run in the Supabase SQL editor (or `supabase db push`).
+-- Ascend cloud schema. Run in the Supabase SQL editor (or `supabase db push`).
 -- Every row belongs to exactly one auth user; RLS guarantees no one can read another user's data.
 
 create table if not exists public.records (

@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Forge — Fitness Performance',
-        short_name: 'Forge',
+        name: 'Ascend — Fitness Performance',
+        short_name: 'Ascend',
         description: 'Training, nutrition, recovery and habits in one place.',
         theme_color: '#111111',
         background_color: '#111111',

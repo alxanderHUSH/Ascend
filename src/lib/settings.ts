@@ -99,7 +99,7 @@ export function useApplyTheme(choice: ThemeChoice | undefined) {
     }
     apply()
     try {
-      localStorage.setItem('forge.theme', choice)
+      localStorage.setItem('ascend.theme', choice)
     } catch {
       /* storage blocked: theme still applies for this session */
     }

@@ -1,6 +1,6 @@
 import { db, SYNCED_TABLES } from './db'
 
-const FORMAT = 'forge-backup'
+const FORMAT = 'ascend-backup'
 const VERSION = 1
 
 /** Full JSON export of every user table. Photos (Stage 4) are exported separately. */
@@ -24,7 +24,7 @@ export function downloadBlob(blob: Blob, filename: string) {
 export async function importAll(file: File): Promise<number> {
   const data = JSON.parse(await file.text())
   if (data?.format !== FORMAT || typeof data.tables !== 'object') {
-    throw new Error('This file is not a Forge backup.')
+    throw new Error('This file is not an Ascend backup.')
   }
   let count = 0
   await db.transaction('rw', SYNCED_TABLES.map((t) => db.table(t)), async () => {
@@ -47,7 +47,7 @@ export async function importAll(file: File): Promise<number> {
 export async function wipeLocal() {
   await db.delete()
   try {
-    localStorage.removeItem('forge.theme')
+    localStorage.removeItem('ascend.theme')
   } catch {
     /* ignore */
   }

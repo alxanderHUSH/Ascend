@@ -19,7 +19,7 @@ import type {
  * it works offline, survives reloads, and is what the iOS HealthKit bridge writes into.
  * When cloud sync is configured, `sync.ts` mirrors these tables to Supabase.
  */
-class ForgeDB extends Dexie {
+class AscendDB extends Dexie {
   settings!: EntityTable<Settings, 'id'>
   why!: EntityTable<Why, 'id'>
   water!: EntityTable<WaterLog, 'id'>
@@ -33,7 +33,7 @@ class ForgeDB extends Dexie {
   meta!: EntityTable<SyncMeta, 'key'>
 
   constructor() {
-    super('forge')
+    super('ascend')
     this.version(1).stores({
       settings: 'id, updatedAt',
       why: 'id, updatedAt',
@@ -50,7 +50,7 @@ class ForgeDB extends Dexie {
   }
 }
 
-export const db = new ForgeDB()
+export const db = new AscendDB()
 
 /** Tables that hold user data and take part in sync/export. */
 export const SYNCED_TABLES = [

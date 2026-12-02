@@ -64,7 +64,7 @@ function ProfileSection({ settings }: { settings: Settings }) {
             <Input
               id={id}
               defaultValue={settings.name}
-              placeholder="What should Forge call you?"
+              placeholder="What should Ascend call you?"
               onBlur={(e) => e.target.value.trim() !== settings.name && updateSettings({ name: e.target.value.trim() })}
             />
           )}
@@ -191,7 +191,7 @@ function GoalsSection({ settings }: { settings: Settings }) {
         <NumberSetting label="Daily steps" value={g.steps} placeholder="Optional" onCommit={(v) => set({ steps: v })} />
       </div>
       <h3 className="mb-1 mt-5 text-sm font-bold">Nutrition targets (optional)</h3>
-      <p className="mb-3 text-xs text-text-2">Leave any blank to just track without a target. These are your numbers; Forge doesn't impose any.</p>
+      <p className="mb-3 text-xs text-text-2">Leave any blank to just track without a target. These are your numbers; Ascend doesn't impose any.</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <NumberSetting label="Calories" value={g.calories} placeholder="—" onCommit={(v) => set({ calories: v })} />
         <NumberSetting label="Protein (g)" value={g.proteinG} placeholder="—" onCommit={(v) => set({ proteinG: v })} />
@@ -340,7 +340,7 @@ function AppleHealthSection() {
       </div>
       <div className="flex flex-col gap-3 text-sm leading-relaxed text-text-2">
         <p>
-          Apple only lets a native iPhone app read Health data; a website or home-screen web app can't. The Forge
+          Apple only lets a native iPhone app read Health data; a website or home-screen web app can't. The Ascend
           iPhone app (Stage 3) is this same app packaged for iOS with HealthKit added. It will:
         </p>
         <ul className="flex flex-col gap-1 pl-1">
@@ -350,7 +350,7 @@ function AppleHealthSection() {
           <li>• skip workouts it has already imported, using Apple's own workout IDs</li>
         </ul>
         <p>
-          Permissions are managed on iPhone in <b className="text-text">Settings → Health → Data Access &amp; Devices → Forge</b>.
+          Permissions are managed on iPhone in <b className="text-text">Settings → Health → Data Access &amp; Devices → Ascend</b>.
           You can revoke them there at any time.
         </p>
       </div>
@@ -373,7 +373,7 @@ function AccountSection() {
         <div className="flex flex-col gap-2 text-sm leading-relaxed text-text-2">
           <p>
             <b className="text-text">Everything is stored privately on this device.</b> No account is needed to use
-            Forge.
+            Ascend.
           </p>
           <p>
             Sign-in and syncing between phone and computer switch on once a Supabase project is connected (see
@@ -391,7 +391,7 @@ function AccountSection() {
     const res =
       mode === 'signin'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password })
+        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
     setBusy(false)
     if (res.error) setMsg(res.error.message)
     else if (mode === 'signup' && !res.data.session) setMsg('Check your email to confirm your account, then sign in.')
@@ -457,7 +457,7 @@ function DataSection() {
   return (
     <Section id="data" icon={<Database />} title="Your data">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={async () => downloadBlob(await exportAll(), `forge-backup-${dayKey()}.json`)}>
+        <Button size="sm" onClick={async () => downloadBlob(await exportAll(), `ascend-backup-${dayKey()}.json`)}>
           <Download /> Export backup
         </Button>
         <Button size="sm" onClick={() => fileRef.current?.click()}>

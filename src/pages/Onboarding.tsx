@@ -36,7 +36,7 @@ export function Onboarding({ settings }: { settings: Settings }) {
         <div className="mb-8 flex items-center gap-3">
           <Logo size={36} />
           <div>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight">Welcome to Forge</h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight">Welcome to Ascend</h1>
             <p className="text-sm text-text-2">A minute of setup. Everything can be changed later.</p>
           </div>
         </div>

@@ -179,7 +179,7 @@ export function ActivityCard() {
       <Card>
         <CardHeader icon={<Activity />} title="Activity" />
         <Note>
-          Steps, active energy and exercise minutes come from Apple Health through the Forge iPhone app. Nothing is
+          Steps, active energy and exercise minutes come from Apple Health through the Ascend iPhone app. Nothing is
           estimated here, so this stays empty until you connect it.
         </Note>
       </Card>
@@ -218,7 +218,7 @@ export function HealthStatusCard() {
       <p className="mt-2 text-sm text-text-2">
         {last
           ? `Last synced ${format(last.updatedAt, 'MMM d, h:mm a')}`
-          : 'Apple only allows Health data to be read by a native iPhone app. The Forge iPhone app (next stages) asks for your permission and syncs here.'}
+          : 'Apple only allows Health data to be read by a native iPhone app. The Ascend iPhone app (next stages) asks for your permission and syncs here.'}
       </p>
       <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
         Connection details <ChevronRight className="size-4" />

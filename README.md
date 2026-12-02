@@ -1,4 +1,4 @@
-# Forge: personal fitness, nutrition & performance
+# Ascend: personal fitness, nutrition & performance
 
 One connected app for training, nutrition, hydration, recovery, habits, Apple Health and an AI accountability coach.
 Built in stages; this README tracks what works today and what is next.
@@ -77,17 +77,20 @@ npm run build
 npx vercel deploy dist --prod
 ```
 
-Then on iPhone open the URL in **Safari → Share → Add to Home Screen**. Forge opens full-screen with its own icon and works offline.
+Then on iPhone open the URL in **Safari → Share → Add to Home Screen**. Ascend opens full-screen with its own icon and works offline.
 Note: data in a home-screen app lives on that phone. Turn on cloud sync (below) to share it with your computer.
 
-## Cloud sync setup (optional)
+## Cloud sync setup
 
-1. Create a free project at supabase.com.
-2. SQL editor → run `supabase/migrations/0001_init.sql` (tables, RLS policies, private photo bucket, delete function).
-3. Authentication → Providers → Email: enabled. Under URL configuration add your deployed URL.
-4. Copy `.env.example` to `.env.local` and fill in Project URL + anon public key (Project Settings → API).
-   The anon key is safe to ship. RLS is what protects data. **Never** put the `service_role` key in the app.
-5. Rebuild/redeploy. Profile → Account & sync now shows sign-in.
+The deployed app is already pointed at the project's Supabase instance (`.env.production`; the publishable key is public by design).
+One-time steps in the Supabase dashboard:
+
+1. **SQL Editor → New query →** paste all of `supabase/migrations/0001_init.sql` → **Run**.
+2. **Authentication → URL Configuration:** set **Site URL** to the Vercel URL and add it under **Redirect URLs**,
+   so confirmation emails link back to the live app.
+3. Sign up in the app under **Profile → Account & sync**, confirm the email, sign in.
+
+Never put a secret / `service_role` key in this repository.
 
 ## Apple Health plan (Stage 3)
 

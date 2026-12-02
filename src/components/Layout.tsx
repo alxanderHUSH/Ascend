@@ -34,7 +34,7 @@ export function AppLayout() {
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-bg-2 px-3 py-5 lg:flex">
         <Link to="/" className="mb-8 flex items-center gap-2.5 px-3">
           <Logo />
-          <span className="font-display text-lg font-extrabold tracking-tight">Forge</span>
+          <span className="font-display text-lg font-extrabold tracking-tight">Ascend</span>
         </Link>
         <nav className="flex flex-col gap-1" aria-label="Primary">
           {NAV.map(({ to, label, icon: Icon, end }) => (
@@ -86,9 +86,9 @@ export function AppLayout() {
         {/* Mobile top bar */}
         <header className="pt-safe sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur lg:hidden">
           <div className="flex h-14 items-center gap-2.5 px-4">
-            <Link to="/" className="flex items-center gap-2" aria-label="Forge home">
+            <Link to="/" className="flex items-center gap-2" aria-label="Ascend home">
               <Logo size={26} />
-              <span className="font-display text-base font-extrabold tracking-tight">Forge</span>
+              <span className="font-display text-base font-extrabold tracking-tight">Ascend</span>
             </Link>
             <div className="ml-auto flex items-center">
               <Link
