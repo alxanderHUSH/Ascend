@@ -105,7 +105,14 @@ async function authorise(request: Request): Promise<Response | null> {
     .map((e) => e.trim().toLowerCase())
     .filter((e) => e.includes('@'))
   if (!allowed.length)
-    return json({ error: 'Label scanning is not set up yet: ALLOWED_EMAILS is missing on the server.' }, 503)
+    return json(
+      {
+        error: process.env.ALLOWED_EMAILS?.trim()
+          ? 'ALLOWED_EMAILS is set but has no full email address in it (it needs the whole address, e.g. name@gmail.com).'
+          : 'Label scanning is not set up yet: ALLOWED_EMAILS is missing on the server.',
+      },
+      503,
+    )
   if (!email || !allowed.includes(email)) return json({ error: 'This account is not allowed to use label scanning.' }, 403)
   return null
 }
