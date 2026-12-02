@@ -108,7 +108,7 @@ Never put a secret / `service_role` key in this repository.
 
 | Variable | Needed for | Notes |
 |---|---|---|
-| `USDA_API_KEY` | Food search (`api/food-search.ts`) | Free at fdc.nal.usda.gov/api-key-signup. Without it the shared `DEMO_KEY` is used, which is heavily rate-limited. |
+| `USDA_API_KEY` | Food search (`api/food-search.ts`) | Free at fdc.nal.usda.gov/api-key-signup. If it is missing or rejected, the shared, heavily rate-limited `DEMO_KEY` is used. |
 
 Redeploy after changing variables. The key lives only on the server; the browser never sees it.
 

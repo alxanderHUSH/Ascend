@@ -150,12 +150,19 @@ export async function GET(request: Request): Promise<Response> {
   // Prefer generic (whole) foods first.
   if (type === 'all') params.set('sortBy', 'dataType.keyword')
 
+  // Tolerate copy/paste artefacts around the key (quotes, spaces, line breaks).
+  const ownKey = (process.env.USDA_API_KEY ?? '').trim().replace(/^["']+|["']+$/g, '').trim()
+  const query = (key: string) =>
+    fetch(`${USDA}?${params}`, { headers: { 'X-Api-Key': key }, signal: AbortSignal.timeout(12000) })
+
   let res: Response
   try {
-    res = await fetch(`${USDA}?${params}`, {
-      headers: { 'X-Api-Key': process.env.USDA_API_KEY || 'DEMO_KEY' },
-      signal: AbortSignal.timeout(12000),
-    })
+    res = await query(ownKey || 'DEMO_KEY')
+    // An invalid or not-yet-activated key gets 403: keep search working on the shared demo key.
+    if (res.status === 403 && ownKey) {
+      console.warn('USDA rejected USDA_API_KEY (403); falling back to DEMO_KEY')
+      res = await query('DEMO_KEY')
+    }
   } catch {
     return json({ error: 'The food database did not respond. Try again in a moment.' }, 502)
   }
