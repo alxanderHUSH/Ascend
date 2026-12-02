@@ -1,15 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ListPlus, Loader2, Pencil, Plus, Search, Sparkles, Star, Trash2 } from 'lucide-react'
+import { ListPlus, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button, Card, cx, IconButton, Input, Note, PageHeader, Segmented, Sheet, Toggle } from '../../components/ui'
-import { useAuth } from '../../lib/auth'
 import { db, remove, save } from '../../lib/db'
 import { dayKey } from '../../lib/dates'
-import { analyzeLabel, foodFromResult, logFood, MEALS, servingText, type LabelAnalysis } from '../../lib/nutrition'
+import { foodFromResult, logFood, MEALS, servingText } from '../../lib/nutrition'
 import type { Food, Meal, ServingOption } from '../../lib/types'
 import { AmountPicker, DatabaseSearch, KindBadge, MacroLine } from './AddFood'
 import { CustomFoodSheet } from './CustomFoodSheet'
-import { LabelResult } from './LabelScan'
 
 type Tab = 'list' | 'saved' | 'meals'
 
@@ -169,18 +167,15 @@ function Empty({ children }: { children: React.ReactNode }) {
 /** Food detail: gram calculator, list/favourite toggles, log to today, ingredient explanation. */
 export function FoodDetailSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const food = useLiveQuery(async () => (id ? ((await db.foods.get(id)) ?? null) : null), [id])
-  const auth = useAuth()
   const [grams, setGrams] = useState<number | null>(100)
   const [serving, setServing] = useState<{ s: ServingOption | null; c: number }>({ s: null, c: 1 })
   const [meal, setMeal] = useState<Meal>('snack')
   const [logged, setLogged] = useState(false)
   const [editing, setEditing] = useState(false)
-  const [explain, setExplain] = useState<{ busy: boolean; error?: string; result?: LabelAnalysis }>({ busy: false })
 
   if (!id || !food) return null
   const reset = () => {
     setLogged(false)
-    setExplain({ busy: false })
     setGrams(100)
     onClose()
   }
@@ -252,31 +247,11 @@ export function FoodDetailSheet({ id, onClose }: { id: string | null; onClose: (
             <div className="rounded-xl border border-line p-3">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-text-2">Ingredients</h3>
               <p className="mt-1 text-sm leading-relaxed">{food.ingredients}</p>
-              {!explain.result && (
-                <Button
-                  size="sm"
-                  className="mt-3"
-                  disabled={explain.busy || !auth.session}
-                  onClick={async () => {
-                    setExplain({ busy: true })
-                    try {
-                      setExplain({ busy: false, result: await analyzeLabel({ ingredientsText: food.ingredients!, productName: food.brand ? `${food.name} (${food.brand})` : food.name }) })
-                    } catch (e) {
-                      setExplain({ busy: false, error: e instanceof Error ? e.message : 'Failed.' })
-                    }
-                  }}
-                >
-                  {explain.busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Explain these ingredients
-                </Button>
-              )}
-              {!auth.session && <p className="mt-2 text-xs text-text-2">Sign in (Profile → Account) to get ingredients explained.</p>}
-              {explain.error && <p className="mt-2 text-sm">{explain.error}</p>}
             </div>
           )}
-          {explain.result && <LabelResult a={explain.result} />}
           <p className="text-xs text-text-2">
             Source:{' '}
-            {food.source === 'usda' ? 'USDA FoodData Central' : food.source === 'label' ? 'your label photo (checked by you)' : 'entered by you'}
+            {food.source === 'usda' ? 'USDA FoodData Central' : 'entered by you'}
           </p>
         </div>
       </Sheet>

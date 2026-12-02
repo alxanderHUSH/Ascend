@@ -1,6 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, save, uid } from './db'
-import { supabase } from './supabase'
 import type { Food, FoodEntry, GroceryCategory, Meal, Nutrients, ServingOption } from './types'
 
 export const MEALS: { value: Meal; label: string }[] = [
@@ -165,64 +164,4 @@ export async function searchFoodDatabase(q: string, type: 'all' | 'generic' | 'b
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error ?? `Search failed (${res.status}).`)
   return data.results as FoodResult[]
-}
-
-export interface LabelAnalysis {
-  readable: boolean
-  productName: string | null
-  summary: string
-  wholeFoodRating: 'mostly_whole_foods' | 'some_processing' | 'highly_processed' | 'unknown'
-  ingredients: { name: string; kind: string; explanation: string }[]
-  allergens: string[]
-  nutrition: {
-    servingLabel: string | null
-    servingGrams: number | null
-    calories: number | null
-    proteinG: number | null
-    carbsG: number | null
-    fatG: number | null
-    fiberG: number | null
-    sugarG: number | null
-    addedSugarG: number | null
-    sodiumMg: number | null
-  } | null
-}
-
-export async function analyzeLabel(payload: { image?: string; mediaType?: string; ingredientsText?: string; productName?: string }): Promise<LabelAnalysis> {
-  const token = (await supabase?.auth.getSession())?.data.session?.access_token
-  if (!token) throw new Error('Sign in (Profile → Account) to use label analysis. It runs on the server with your Claude key.')
-  let res: Response
-  try {
-    res = await fetch('/api/analyze-label', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-      body: JSON.stringify(payload),
-    })
-  } catch {
-    throw new Error(navigator.onLine ? 'Could not reach the server.' : 'You are offline. Label analysis needs a connection.')
-  }
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error ?? `Analysis failed (${res.status}).`)
-  return data.analysis as LabelAnalysis
-}
-
-/** Downscale a photo in the browser so uploads are small and fast. Returns base64 JPEG (no prefix). */
-export async function prepareImage(file: File, maxSide = 1600): Promise<{ data: string; preview: string }> {
-  const bitmap = await createImageBitmap(file).catch(async () => {
-    // Fallback for browsers without createImageBitmap support for this type.
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.src = url
-    await img.decode()
-    return img
-  })
-  const w = 'naturalWidth' in bitmap ? bitmap.naturalWidth : bitmap.width
-  const h = 'naturalHeight' in bitmap ? bitmap.naturalHeight : bitmap.height
-  const k = Math.min(1, maxSide / Math.max(w, h))
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(w * k)
-  canvas.height = Math.round(h * k)
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  const preview = canvas.toDataURL('image/jpeg', 0.85)
-  return { data: preview.split(',')[1], preview }
 }

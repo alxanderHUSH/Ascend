@@ -4,7 +4,6 @@ import { cx } from '../../components/ui'
 const TABS = [
   { to: '/nutrition', label: 'Log', end: true },
   { to: '/nutrition/foods', label: 'Foods' },
-  { to: '/nutrition/scan', label: 'Label check' },
   { to: '/nutrition/plan', label: 'Plan' },
   { to: '/nutrition/grocery', label: 'Grocery' },
 ]

@@ -9,7 +9,6 @@ import { ProgressPage } from './pages/Upcoming'
 import { FoodLogPage } from './features/nutrition/FoodLog'
 import { FoodsPage } from './features/nutrition/Foods'
 import { GroceryPage } from './features/nutrition/Grocery'
-import { LabelScanPage } from './features/nutrition/LabelScan'
 import { MealPlanPage } from './features/nutrition/MealPlan'
 import { NutritionLayout } from './features/nutrition/NutritionLayout'
 import { CardioPage } from './features/training/Cardio'
@@ -49,7 +48,6 @@ export default function App() {
               <Route path="nutrition" element={<NutritionLayout />}>
                 <Route index element={<FoodLogPage settings={settings} />} />
                 <Route path="foods" element={<FoodsPage />} />
-                <Route path="scan" element={<LabelScanPage />} />
                 <Route path="plan" element={<MealPlanPage />} />
                 <Route path="grocery" element={<GroceryPage />} />
               </Route>

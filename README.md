@@ -9,7 +9,7 @@ Built in stages; this README tracks what works today and what is next.
 |---|---|---|
 | 1 | Stack, design system, themes, navigation, dashboard, storage, accounts | **Done** |
 | 2A | Training: workout logger, routines, exercise library, PRs, strength charts, cardio, calendar | **Done** |
-| 2B | Nutrition: food database search, gram calculator, food log, saved foods/meals, my food list, label check (AI), grocery list, meal planning | Done |
+| 2B | Nutrition: food database search, gram calculator, food log, saved foods/meals, my food list, grocery list, meal planning | Done |
 | 3 | Apple Health / HealthKit via native iOS app | Planned |
 | 4 | Progress, photos, body composition, recovery, habit calendar | Planned |
 | 5 | AI Coach, check-ins, notifications | Planned |
@@ -31,8 +31,7 @@ HR and period-over-period comparison, weekly distance, training calendar (done +
 **Working in Stage 2B:** food search over USDA FoodData Central (whole/generic foods first, packaged products separately),
 any-amount gram calculator with live calories and macros (or pick a serving), food log by meal with edit/delete, copy
 yesterday's meal, saved meals, custom foods (per serving or per 100 g), "My food list" (starts empty; only you fill it),
-label check (photo → Claude explains each ingredient and reads the nutrition panel; also works on a database item's
-ingredient list), weekly meal planner (only from your food list) → grocery list by aisle with check-off and reusable lists,
+ingredient lists shown for packaged foods, weekly meal planner (only from your food list) → grocery list by aisle with check-off and reusable lists,
 daily totals against your optional targets and weekly averages.
 
 **Honestly not working yet:** Apple Health (Stage 3), AI Coach replies (Stage 5), notification delivery (Stage 5).
@@ -110,11 +109,8 @@ Never put a secret / `service_role` key in this repository.
 | Variable | Needed for | Notes |
 |---|---|---|
 | `USDA_API_KEY` | Food search (`api/food-search.ts`) | Free at fdc.nal.usda.gov/api-key-signup. Without it the shared `DEMO_KEY` is used, which is heavily rate-limited. |
-| `ANTHROPIC_API_KEY` | Label check (`api/analyze-label.ts`) | From console.anthropic.com. Billed per use. |
-| `ALLOWED_EMAILS` | Label check | Comma-separated Ascend sign-in emails allowed to use it. If empty, label check is off. |
 
-Redeploy after changing variables. Keys live only on the server; the browser never sees them. Label photos are
-processed in memory and not stored. Label check uses `claude-opus-5-5` with server-side refusal fallbacks enabled.
+Redeploy after changing variables. The key lives only on the server; the browser never sees it.
 
 ## Apple Health plan (Stage 3)
 
