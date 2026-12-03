@@ -4,6 +4,7 @@ import { db, save } from './db'
 import type { DashboardCardId, Settings, ThemeChoice, Why } from './types'
 
 export const DASHBOARD_CARDS: { id: DashboardCardId; label: string; description: string }[] = [
+  { id: 'coach', label: 'Coach', description: 'Daily check-in and a message from your AI coach' },
   { id: 'workout', label: 'Workout', description: "Today's training status" },
   { id: 'nutrition', label: 'Nutrition', description: 'Calories and macros logged today' },
   { id: 'water', label: 'Water', description: 'Hydration progress and quick add' },
@@ -65,9 +66,11 @@ function withDefaults(s: Settings | undefined): Settings {
     ...s,
     units: { ...DEFAULT_SETTINGS.units, ...s.units },
     goals: { ...DEFAULT_SETTINGS.goals, ...s.goals },
+    // Newly added cards appear for existing users too: the coach card at the top, others at the end.
     dashboard: [
+      ...DEFAULT_SETTINGS.dashboard.filter((c) => c.id === 'coach' && !known.has(c.id)),
       ...saved,
-      ...DEFAULT_SETTINGS.dashboard.filter((c) => !known.has(c.id)),
+      ...DEFAULT_SETTINGS.dashboard.filter((c) => c.id !== 'coach' && !known.has(c.id)),
     ],
   }
 }

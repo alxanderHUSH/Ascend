@@ -1,12 +1,13 @@
 import { format } from 'date-fns'
-import { Bell, Cloud, Database, Download, HeartPulse, LayoutGrid, Palette, Plus, Ruler, ShieldCheck, Target, Trash2, Upload, UserRound } from 'lucide-react'
+import { Bell, BellRing, Cloud, Database, Download, HeartPulse, LayoutGrid, Palette, Plus, Ruler, ShieldCheck, Target, Trash2, Upload, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button, Card, cx, Field, IconButton, Input, Note, PageHeader, Segmented, Toggle } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { downloadBlob, exportAll, importAll, wipeLocal } from '../lib/backup'
 import { deleteAllCloudPhotos } from '../lib/photos'
-import { uid } from '../lib/db'
+import { db, uid } from '../lib/db'
+import { currentSubscription, disablePush, enablePush, pushSupport, sendTestPush } from '../lib/push'
 import { dayKey } from '../lib/dates'
 import { updateSettings } from '../lib/settings'
 import { supabase } from '../lib/supabase'
@@ -243,22 +244,30 @@ const REMINDER_PRESETS: { type: ReminderType; label: string; time: string }[] = 
   { type: 'water', label: 'Drink some water', time: '14:00' },
   { type: 'meal', label: 'Log your meals', time: '20:00' },
   { type: 'grocery', label: 'Grocery shopping', time: '10:00' },
-  { type: 'sleep', label: 'Start winding down for sleep', time: '22:00' },
+  { type: 'motivation', label: 'Motivation', time: '07:30' },
   { type: 'review', label: 'Weekly progress review', time: '18:00' },
+  { type: 'sleep', label: 'Start winding down', time: '22:00' },
 ]
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const MAX_PER_DAY = 8
 
 function RemindersSection({ settings }: { settings: Settings }) {
   const list = settings.reminders
   const set = (next: Reminder[]) => updateSettings({ reminders: next })
   const patch = (id: string, p: Partial<Reminder>) => set(list.map((r) => (r.id === id ? { ...r, ...p } : r)))
-  const unused = REMINDER_PRESETS.filter((p) => !list.some((r) => r.type === p.type))
+  const busiest = Math.max(0, ...[0, 1, 2, 3, 4, 5, 6].map((d) => list.filter((r) => r.enabled && r.days.includes(d)).length))
   return (
-    <Section id="reminders" icon={<Bell />} title="Reminders">
-      <p className="mb-3 text-xs text-text-2">
-        Build your schedule here. It drives the dashboard now; phone and Apple Watch notifications get switched on in a
-        later stage. Keep it light: a few well-timed nudges work better than many.
+    <Section id="reminders" icon={<Bell />} title="Reminders & notifications">
+      <NotificationsPanel reminders={list} />
+      <p className="mb-3 mt-4 text-xs text-text-2">
+        Pick what to be reminded about, when, and on which days. Add the same type more than once for a different time (e.g. water at 10:00 and
+        15:00). A few well-timed nudges work better than many; at most {MAX_PER_DAY} are sent a day.
       </p>
+      {busiest > 5 && (
+        <p className="mb-3 rounded-lg bg-accent-soft px-3 py-2 text-xs">
+          Your busiest day has {busiest} reminders. Fewer tends to feel better{busiest > MAX_PER_DAY ? `, and only the first ${MAX_PER_DAY} will be sent` : ''}.
+        </p>
+      )}
       {list.length > 0 && (
         <ul className="mb-4 flex flex-col gap-2">
           {list.map((r) => (
@@ -303,23 +312,98 @@ function RemindersSection({ settings }: { settings: Settings }) {
           ))}
         </ul>
       )}
-      {unused.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {unused.map((p) => (
-            <button
-              key={p.type}
-              type="button"
-              onClick={() =>
-                set([...list, { id: uid(), type: p.type, label: p.label, time: p.time, days: [0, 1, 2, 3, 4, 5, 6], enabled: true }])
-              }
-              className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs text-text-2 hover:border-accent hover:text-text"
-            >
-              <Plus className="size-3" /> {p.label}
-            </button>
-          ))}
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-2">Add a reminder</p>
+      <div className="flex flex-wrap gap-1.5">
+        {REMINDER_PRESETS.map((p) => (
+          <button
+            key={p.type}
+            type="button"
+            onClick={() =>
+              set([
+                ...list,
+                { id: uid(), type: p.type, label: p.label, time: p.time, days: p.type === 'review' ? [0] : [0, 1, 2, 3, 4, 5, 6], enabled: true },
+              ])
+            }
+            className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs text-text-2 hover:border-accent hover:text-text"
+          >
+            <Plus className="size-3" /> {p.label}
+          </button>
+        ))}
+      </div>
+    </Section>
+  )
+}
+
+function NotificationsPanel({ reminders }: { reminders: Reminder[] }) {
+  const { configured, session } = useAuth()
+  const support = pushSupport()
+  const [on, setOn] = useState<boolean | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    currentSubscription().then(async (s) => setOn(Boolean(s && (await db.meta.get('pushEnabled')))))
+  }, [])
+
+  const run = async (fn: () => Promise<void>, ok: string) => {
+    setBusy(true)
+    setMsg(null)
+    try {
+      await fn()
+      setMsg(ok)
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-line p-3">
+      <div className="flex items-center gap-2">
+        <BellRing className="size-4 text-accent" />
+        <span className="text-sm font-semibold">Phone notifications</span>
+        <span className="ml-auto text-xs text-text-2">{on ? 'On for this device' : 'Off'}</span>
+      </div>
+      <div className="mt-2 text-xs leading-relaxed text-text-2">
+        {support === 'install' ? (
+          <p>On iPhone, notifications only work from the home-screen app. Open Ascend from its home-screen icon, then turn them on here.</p>
+        ) : support === 'unsupported' ? (
+          <p>This browser can’t receive push notifications. On iPhone, use the home-screen app (iOS 16.4 or later).</p>
+        ) : support === 'no_key' ? (
+          <p>Notifications aren’t configured in this build.</p>
+        ) : !configured || !session ? (
+          <p>
+            Sign in under <b className="text-text">Account & sync</b> first. Reminders are sent from your account, so they arrive even when the app is closed.
+          </p>
+        ) : (
+          <p>Reminders below arrive even when Ascend is closed. Turn this on separately on each device you want them on.</p>
+        )}
+      </div>
+      {support === 'ok' && configured && session && on !== null && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {on ? (
+            <>
+              <Button size="sm" disabled={busy} onClick={() => run(sendTestPush, 'Test sent. It should arrive in a few seconds.')}>
+                Send a test
+              </Button>
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => run(async () => (await disablePush(), setOn(false)), 'Notifications turned off for this device.')}>
+                Turn off
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" variant="primary" disabled={busy} onClick={() => run(async () => (await enablePush(reminders), setOn(true)), 'Notifications are on. Try “Send a test”.')}>
+              <BellRing /> Turn on notifications
+            </Button>
+          )}
         </div>
       )}
-    </Section>
+      {msg && (
+        <p role="status" className="mt-2 text-xs">
+          {msg}
+        </p>
+      )}
+    </div>
   )
 }
 

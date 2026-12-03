@@ -1,10 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/Layout'
-import { AuthProvider } from './lib/auth'
+import { AuthProvider, useAuth } from './lib/auth'
+import { usePushScheduleSync } from './lib/push'
+import type { Reminder } from './lib/types'
 import { useApplyTheme, useSettings } from './lib/settings'
 import { Dashboard } from './pages/Dashboard'
 import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/Profile'
+import { CoachPage } from './features/coach/CoachPage'
 import { BodyPage } from './features/progress/Body'
 import { HabitsPage } from './features/progress/Habits'
 import { PhotosPage } from './features/progress/Photos'
@@ -32,6 +35,7 @@ export default function App() {
 
   return (
     <AuthProvider>
+      <PushScheduleSync reminders={settings.reminders} />
       {!settings.onboarded ? (
         <Onboarding settings={settings} />
       ) : (
@@ -62,6 +66,7 @@ export default function App() {
                 <Route path="recovery" element={<RecoveryPage settings={settings} />} />
                 <Route path="habits" element={<HabitsPage />} />
               </Route>
+              <Route path="coach" element={<CoachPage settings={settings} />} />
               <Route path="profile" element={<ProfilePage settings={settings} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
@@ -70,4 +75,10 @@ export default function App() {
       )}
     </AuthProvider>
   )
+}
+
+function PushScheduleSync({ reminders }: { reminders: Reminder[] }) {
+  const { session } = useAuth()
+  usePushScheduleSync(reminders, Boolean(session))
+  return null
 }

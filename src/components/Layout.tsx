@@ -1,9 +1,7 @@
 import { Cloud, Dumbbell, Home, LineChart, MessageCircle, Salad, UserRound } from 'lucide-react'
-import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { CoachSheet } from './CoachSheet'
-import { cx, IconButton } from './ui'
+import { cx } from './ui'
 
 const NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
@@ -25,7 +23,6 @@ export function Logo({ size = 28 }: { size?: number }) {
 }
 
 export function AppLayout() {
-  const [coachOpen, setCoachOpen] = useState(false)
   const { configured, session, syncing } = useAuth()
 
   return (
@@ -55,14 +52,18 @@ export function AppLayout() {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => setCoachOpen(true)}
-            className="flex h-11 items-center gap-3 rounded-lg border border-line bg-card px-3 text-sm font-semibold hover:border-accent/60"
+          <NavLink
+            to="/coach"
+            className={({ isActive }) =>
+              cx(
+                'flex h-11 items-center gap-3 rounded-lg border px-3 text-sm font-semibold',
+                isActive ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-card hover:border-accent/60',
+              )
+            }
           >
             <MessageCircle className="size-[18px] text-accent" />
             AI Coach
-          </button>
+          </NavLink>
           <p className="flex items-center gap-1.5 px-3 text-[11px] text-text-2">
             <Cloud className="size-3" />
             {!configured ? 'Stored on this device' : session ? (syncing ? 'Syncing…' : 'Cloud sync on') : 'Signed out · on-device'}
@@ -79,9 +80,14 @@ export function AppLayout() {
               <span className="font-display text-base font-extrabold tracking-tight">Ascend</span>
             </Link>
             <div className="ml-auto flex items-center">
-              <IconButton label="Open AI Coach" onClick={() => setCoachOpen(true)}>
+              <Link
+                to="/coach"
+                aria-label="Open AI Coach"
+                title="AI Coach"
+                className="inline-flex size-9 items-center justify-center rounded-lg text-text-2 hover:bg-bg-2 hover:text-text [&_svg]:size-[18px]"
+              >
                 <MessageCircle />
-              </IconButton>
+              </Link>
             </div>
           </div>
         </header>
@@ -116,7 +122,6 @@ export function AppLayout() {
         </div>
       </nav>
 
-      <CoachSheet open={coachOpen} onClose={() => setCoachOpen(false)} />
     </div>
   )
 }
