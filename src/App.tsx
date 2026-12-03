@@ -7,7 +7,7 @@ import { useApplyTheme, useSettings } from './lib/settings'
 import { Dashboard } from './pages/Dashboard'
 import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/Profile'
-import { CoachPage } from './features/coach/CoachPage'
+import { CheckinPage } from './features/checkin/CheckinPage'
 import { BodyPage } from './features/progress/Body'
 import { HabitsPage } from './features/progress/Habits'
 import { PhotosPage } from './features/progress/Photos'
@@ -66,7 +66,8 @@ export default function App() {
                 <Route path="recovery" element={<RecoveryPage settings={settings} />} />
                 <Route path="habits" element={<HabitsPage />} />
               </Route>
-              <Route path="coach" element={<CoachPage settings={settings} />} />
+              <Route path="checkin" element={<CheckinPage />} />
+              <Route path="coach" element={<Navigate to="/checkin" replace />} />
               <Route path="profile" element={<ProfilePage settings={settings} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

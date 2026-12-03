@@ -11,7 +11,7 @@ import {
   RemindersCard,
   WorkoutCard,
 } from '../features/dashboard/cards'
-import { CoachCard } from '../features/coach/CoachCard'
+import { TodayCard } from '../features/checkin/TodayCard'
 import { HabitsCard } from '../features/habits/HabitsCard'
 import { SleepCard } from '../features/sleep/SleepCard'
 import { WaterCard } from '../features/water/WaterCard'
@@ -43,8 +43,8 @@ function renderCard(id: DashboardCardId, s: Settings): ReactNode {
       return <HealthStatusCard />
     case 'progress':
       return <ProgressCard settings={s} />
-    case 'coach':
-      return <CoachCard settings={s} />
+    case 'today':
+      return <TodayCard settings={s} />
   }
 }
 

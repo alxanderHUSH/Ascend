@@ -1,4 +1,4 @@
-import { Cloud, Dumbbell, Home, LineChart, MessageCircle, Salad, UserRound } from 'lucide-react'
+import { ClipboardCheck, Cloud, Dumbbell, Home, LineChart, Salad, UserRound } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { cx } from './ui'
@@ -53,7 +53,7 @@ export function AppLayout() {
         </nav>
         <div className="mt-auto flex flex-col gap-2">
           <NavLink
-            to="/coach"
+            to="/checkin"
             className={({ isActive }) =>
               cx(
                 'flex h-11 items-center gap-3 rounded-lg border px-3 text-sm font-semibold',
@@ -61,8 +61,8 @@ export function AppLayout() {
               )
             }
           >
-            <MessageCircle className="size-[18px] text-accent" />
-            AI Coach
+            <ClipboardCheck className="size-[18px] text-accent" />
+            Daily check-in
           </NavLink>
           <p className="flex items-center gap-1.5 px-3 text-[11px] text-text-2">
             <Cloud className="size-3" />
@@ -81,12 +81,12 @@ export function AppLayout() {
             </Link>
             <div className="ml-auto flex items-center">
               <Link
-                to="/coach"
-                aria-label="Open AI Coach"
-                title="AI Coach"
+                to="/checkin"
+                aria-label="Daily check-in"
+                title="Daily check-in"
                 className="inline-flex size-9 items-center justify-center rounded-lg text-text-2 hover:bg-bg-2 hover:text-text [&_svg]:size-[18px]"
               >
-                <MessageCircle />
+                <ClipboardCheck />
               </Link>
             </div>
           </div>

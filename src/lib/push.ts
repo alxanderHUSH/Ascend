@@ -7,7 +7,7 @@ import type { Reminder } from './types'
  * Phone notifications via Web Push.
  * On iPhone this works for the home-screen app on iOS 16.4+ once the user allows it.
  * The subscription and reminder schedule are stored in Supabase; the database sends
- * due reminders to /api/push-send every 5 minutes (see 0004_coach_and_push.sql).
+ * due reminders to /api/push-send every 5 minutes (see 0004_push_notifications.sql).
  */
 
 const PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
@@ -43,7 +43,7 @@ const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 export async function saveSchedule(reminders: Reminder[]) {
   if (!supabase) return
   const { error } = await supabase.rpc('push_set_schedule', { tz: timeZone(), reminders: toServer(reminders) })
-  if (error) throw new Error(/push_set_schedule|schema cache/i.test(error.message) ? 'Run the Stage 5 database update (0004_coach_and_push.sql) in Supabase first.' : error.message)
+  if (error) throw new Error(/push_set_schedule|schema cache/i.test(error.message) ? 'Run the Stage 5 database update (0004_push_notifications.sql) in Supabase first.' : error.message)
 }
 
 /** Ask permission, subscribe this device and upload the schedule. Must run from a tap. */
@@ -59,7 +59,7 @@ export async function enablePush(reminders: Reminder[]): Promise<void> {
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_KEY!) })
   const j = sub.toJSON()
   const { error } = await supabase.rpc('push_subscribe', { endpoint: j.endpoint, p256dh: j.keys?.p256dh, auth: j.keys?.auth })
-  if (error) throw new Error(/push_subscribe|schema cache/i.test(error.message) ? 'Run the Stage 5 database update (0004_coach_and_push.sql) in Supabase first.' : error.message)
+  if (error) throw new Error(/push_subscribe|schema cache/i.test(error.message) ? 'Run the Stage 5 database update (0004_push_notifications.sql) in Supabase first.' : error.message)
   await saveSchedule(reminders)
   await db.meta.put({ key: META, value: 1 })
 }

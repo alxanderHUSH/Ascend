@@ -18,7 +18,6 @@ import type {
   BodyEntry,
   ProgressPhoto,
   PhotoBlob,
-  CoachMessage,
   DailyCheckin,
   Workout,
   Exercise,
@@ -49,7 +48,6 @@ class AscendDB extends Dexie {
   body!: EntityTable<BodyEntry, 'id'>
   photos!: EntityTable<ProgressPhoto, 'id'>
   photoBlobs!: EntityTable<PhotoBlob, 'id'>
-  coach!: EntityTable<CoachMessage, 'id'>
   checkins!: EntityTable<DailyCheckin, 'id'>
   tombstones!: EntityTable<Tombstone, 'key'>
   meta!: EntityTable<SyncMeta, 'key'>
@@ -89,7 +87,8 @@ class AscendDB extends Dexie {
       photos: 'id, date, updatedAt',
       photoBlobs: 'id',
     })
-    // Stage 5: coach conversation and daily check-ins.
+    // Stage 5: daily check-ins. (`coach` held AI coach messages; the feature was removed
+    // but the table stays declared so existing installs upgrade cleanly. It is unused.)
     this.version(5).stores({
       coach: 'id, date, kind, createdAt, updatedAt',
       checkins: 'id, date, updatedAt',
@@ -118,7 +117,6 @@ export const SYNCED_TABLES = [
   'mealPlan',
   'body',
   'photos',
-  'coach',
   'checkins',
 ] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]

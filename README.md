@@ -1,6 +1,6 @@
 # Ascend: personal fitness, nutrition & performance
 
-One connected app for training, nutrition, hydration, recovery, habits, Apple Health and an AI accountability coach.
+One connected app for training, nutrition, hydration, recovery, habits, Apple Health, daily check-ins and phone reminders. Everything runs on free plans; no paid services or AI APIs.
 Built in stages; this README tracks what works today and what is next.
 
 ## Status
@@ -12,7 +12,7 @@ Built in stages; this README tracks what works today and what is next.
 | 2B | Nutrition: food database search, gram calculator, food log, saved foods/meals, my food list, grocery list, meal planning | Done |
 | 3 | Apple Health via an iPhone Shortcut (daily steps, active energy, exercise minutes, resting HR, HRV) | Done |
 | 4 | Progress, photos, body composition, recovery, habit calendar | Done |
-| 5 | AI Coach, check-ins, notifications | Done (needs the setup below) |
+| 5 | Check-ins, notifications | Done (notifications need the setup below) |
 | 6 | Weekly/monthly reports, Apple Watch companion | Planned |
 | 7 | Full testing & refinement | Planned |
 
@@ -42,15 +42,15 @@ check-ins for any morning, sleep/feel/resting HR/HRV charts, sleep vs training c
 Habits (weekly grid with back-fill, monthly calendar, streaks, 30-day consistency, milestone celebrations), and a
 Progress dashboard card. Optional sleep total from the Apple Health Shortcut.
 
-**Working in Stage 5:** AI coach page (chat, "Review my week", "Spot patterns", "Tough day"), a daily personal
-message on the dashboard (generated once a day), optional daily check-ins (mood, energy, stress, focus, note) that
-the coach replies to, and phone push notifications for reminders (check-in, workout, water, meals, grocery,
-motivation, weekly review, wind-down) with per-reminder times, days and on/off, several per type, max 8 a day.
-The coach sees a plain-text summary of what you've logged (never photos) and is instructed never to shame, push
-extreme dieting, or give medical advice. The personal WHY section was removed at the user's request.
+**Working in Stage 5:** optional daily check-ins (mood, energy, stress, focus, note) with a history page, a
+dashboard "Today" card that shows your check-in and highlights computed from your own logs with plain rules
+(workouts this week vs goal, best habit streak, water today), and phone push notifications for reminders (check-in,
+workout, water, meals, grocery, motivation, weekly review, wind-down) with per-reminder times, days and on/off,
+several per type, max 8 a day. The AI coach was removed so nothing in the app can incur charges. The personal WHY
+section was removed at the user's request.
 
-**Honestly not working until configured:** the coach needs `ANTHROPIC_API_KEY`; notifications need
-`VAPID_PRIVATE_KEY` and the `0004` database update (see below). Without them the app says so plainly.
+**Honestly not working until configured:** notifications need `VAPID_PRIVATE_KEY` and the `0004` database update
+(see below). Without them the app says so plainly.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ extreme dieting, or give medical advice. The personal WHY section was removed at
                                sync.ts   ▼   │  (when signed in)                         │ records locally,
                          Supabase: Auth · Postgres `records` (RLS) · private Storage     │ then they sync
                                          ▲                                               │
-                                         └──── Edge Function: AI Coach (Stage 5, holds the AI API key)
+                                         └──── Vercel functions: food search, push sender (hold server keys)
 ```
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind v4 (theme tokens as CSS variables), lucide icons,
@@ -126,9 +126,6 @@ Never put a secret / `service_role` key in this repository.
 | Variable | Needed for | Notes |
 |---|---|---|
 | `USDA_API_KEY` | Food search (`api/food-search.ts`) | Free at fdc.nal.usda.gov/api-key-signup. If it is missing or rejected, the shared, heavily rate-limited `DEMO_KEY` is used. |
-| `ANTHROPIC_API_KEY` | AI coach (`api/coach.ts`) | From console.anthropic.com → API Keys; the account needs credits. Signed-in users only, capped per account per day. |
-| `COACH_MODEL` | AI coach | Optional. Defaults to `claude-opus-5-5`; `claude-sonnet-5-5` is a cheaper option. |
-| `COACH_DAILY_LIMIT` | AI coach | Optional. Messages per account per day (default 40). |
 | `VAPID_PRIVATE_KEY` | Notifications (`api/push-send.ts`) | Private half of the Web Push key pair whose public half is `VITE_VAPID_PUBLIC_KEY` in `.env.production`. Never commit it. |
 
 Redeploy after changing variables. The key lives only on the server; the browser never sees it.
@@ -156,17 +153,15 @@ sleep check-in for the same morning always wins, and a new check-in is pre-fille
 
 A native HealthKit app (Capacitor + Xcode) remains possible later for workouts and sleep stages.
 
-## AI coach and notifications (Stage 5)
+## Notifications (Stage 5)
 
-1. Run `supabase/migrations/0004_coach_and_push.sql` once in the Supabase SQL editor. It enables `pg_cron` and
-   `pg_net`, creates the coach usage cap, push subscription/schedule tables and a random server secret, and schedules
-   `push_tick()` every 5 minutes.
-2. Set `ANTHROPIC_API_KEY` and `VAPID_PRIVATE_KEY` in Vercel and redeploy.
-3. Recommended: Supabase → Authentication → turn off new sign-ups, so only your account can use the paid coach.
+1. Run `supabase/migrations/0004_push_notifications.sql` once in the Supabase SQL editor. It enables `pg_cron` and
+   `pg_net`, creates the push subscription/schedule tables and a random server secret, and schedules `push_tick()`
+   every 5 minutes.
+2. Set `VAPID_PRIVATE_KEY` in Vercel and redeploy.
 
-**Coach:** the app builds a text snapshot (`src/lib/coachContext.ts`) and posts it with the conversation to
-`/api/coach`, which verifies the Supabase session, counts usage (`coach_take`) and streams Claude's reply. The
-conversation and check-ins are stored like other records (on device, synced privately).
+All of this fits the free plans (Supabase Free, Vercel Hobby). Free plans don't bill for overages; at worst a
+service pauses. Check-ins are stored like other records (on device, synced privately).
 
 **Notifications:** iPhone delivers Web Push to home-screen apps on iOS 16.4+. Turning notifications on (Profile →
 Reminders & notifications) subscribes the device and uploads the reminder schedule and time zone. Every 5 minutes
@@ -186,8 +181,8 @@ removes the cloud files too (retried on the next sync if offline); **Delete clou
 
 ```
 src/lib/          db (Dexie schema), settings, sync, auth, backup, dates, units
-src/components/   Layout (sidebar / bottom nav), CoachSheet, ui primitives
-src/features/     water, sleep, habits, dashboard cards, training, nutrition, health, progress
+src/components/   Layout (sidebar / bottom nav), ui primitives
+src/features/     water, sleep, habits, dashboard cards, training, nutrition, health, progress, checkin
 src/pages/        Dashboard, Profile, Why, Onboarding, Upcoming (stage placeholders)
 supabase/         SQL migration
 ```

@@ -25,7 +25,7 @@ export type DashboardCardId =
   | 'reminders'
   | 'health'
   | 'progress'
-  | 'coach'
+  | 'today'
 
 export interface DashboardCardPref {
   id: DashboardCardId
@@ -344,18 +344,7 @@ export interface PhotoBlob {
   thumb?: Blob
 }
 
-/* ---------------- Coach (Stage 5) ---------------- */
-
-export type CoachKind = 'chat' | 'checkin' | 'daily' | 'review' | 'tough_day' | 'patterns'
-
-/** One message in the coach conversation. Synced so the conversation follows you across devices. */
-export interface CoachMessage extends BaseRecord {
-  role: 'user' | 'assistant'
-  text: string
-  kind: CoachKind
-  /** Local day the message belongs to (used for the daily message and check-ins). */
-  date: string
-}
+/* ---------------- Daily check-in (Stage 5) ---------------- */
 
 /** Optional daily check-in. Id is `checkin_<date>`: one per day. */
 export interface DailyCheckin extends BaseRecord {

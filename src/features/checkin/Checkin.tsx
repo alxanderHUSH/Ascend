@@ -14,7 +14,7 @@ export function useTodayCheckin() {
   return useLiveQuery(async () => (await db.checkins.get(checkinId(today))) ?? null, [today])
 }
 
-/** What the user sees in the chat for their check-in, and what the coach replies to. */
+/** One-line summary of a check-in. */
 export function checkinText(c: Pick<DailyCheckin, 'mood' | 'energy' | 'stress' | 'focus' | 'note'>) {
   return [
     `Daily check-in. Mood ${c.mood}/5, energy ${c.energy}/5${c.stress ? `, stress ${c.stress}/5` : ''}.`,
@@ -25,7 +25,7 @@ export function checkinText(c: Pick<DailyCheckin, 'mood' | 'energy' | 'stress' |
     .join('\n')
 }
 
-/** Quick daily check-in. Saves on its own; the coach reply is optional. */
+/** Quick daily check-in (one per day; saving again updates today's). */
 export function CheckinForm({ existing, onSaved, submitLabel = 'Save check-in' }: { existing?: DailyCheckin | null; onSaved: (c: DailyCheckin) => void; submitLabel?: string }) {
   const [mood, setMood] = useState<number | null>(null)
   const [energy, setEnergy] = useState<number | null>(null)

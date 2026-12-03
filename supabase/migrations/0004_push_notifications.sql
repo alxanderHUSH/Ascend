@@ -1,4 +1,4 @@
--- Stage 5: AI coach usage cap + phone push notifications.
+-- Stage 5: phone push notifications (free: no paid services involved).
 --
 -- Run once in Supabase → SQL Editor. Safe to re-run.
 --
@@ -31,37 +31,12 @@ insert into public.app_config (key, value)
 values ('push_url', 'https://ascend-ten-wheat.vercel.app/api/push-send')
 on conflict (key) do nothing;
 
--- ------------------------------------------------------------ AI coach daily cap
+-- ------------------------------------------------------------ cleanup
 
-create table if not exists public.coach_usage (
-  user_id uuid not null references auth.users (id) on delete cascade,
-  day     date not null,
-  count   int  not null default 0,
-  primary key (user_id, day)
-);
-alter table public.coach_usage enable row level security;
-revoke all on public.coach_usage from anon, authenticated;
-
--- Called by the /api/coach function with the user's own token. Counts one message and returns
--- the new total for today (UTC). The function refuses once the total passes the limit.
-create or replace function public.coach_take(daily_limit int)
-returns int
-language plpgsql security definer set search_path = public
-as $$
-declare
-  n int;
-begin
-  if auth.uid() is null then
-    raise exception 'Sign in first';
-  end if;
-  insert into public.coach_usage (user_id, day, count)
-  values (auth.uid(), (now() at time zone 'utc')::date, 1)
-  on conflict (user_id, day) do update set count = public.coach_usage.count + 1
-  returning count into n;
-  return n;
-end $$;
-revoke all on function public.coach_take(int) from public, anon;
-grant execute on function public.coach_take(int) to authenticated;
+-- An earlier draft of this file also created an AI coach usage table. The coach was removed
+-- (it would have cost money), so drop those objects if that draft was ever run.
+drop function if exists public.coach_take(int);
+drop table if exists public.coach_usage;
 
 -- ------------------------------------------------------------ push subscriptions
 
@@ -232,7 +207,7 @@ select cron.unschedule(jobid) from cron.job where jobname in ('ascend-push', 'as
 select cron.schedule('ascend-push', '*/5 * * * *', 'select public.push_tick()');
 select cron.schedule('ascend-push-trim', '17 3 * * *', 'select public.push_log_trim()');
 
--- Delete-my-data also removes coach usage and push settings.
+-- Delete-my-data also removes push settings.
 create or replace function public.delete_my_data()
 returns void language plpgsql security definer set search_path = public
 as $$
@@ -242,7 +217,6 @@ begin
   delete from public.push_subscriptions where user_id = auth.uid();
   delete from public.push_schedules where user_id = auth.uid();
   delete from public.push_log where user_id = auth.uid();
-  delete from public.coach_usage where user_id = auth.uid();
 end $$;
 revoke all on function public.delete_my_data() from public, anon;
 grant execute on function public.delete_my_data() to authenticated;

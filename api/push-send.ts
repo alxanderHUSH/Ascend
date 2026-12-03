@@ -1,5 +1,5 @@
 /**
- * POST /api/push-send   (called by the database every 5 minutes, see 0004_coach_and_push.sql)
+ * POST /api/push-send   (called by the database every 5 minutes, see 0004_push_notifications.sql)
  * Header: x-push-secret. Body: { items: [{ endpoint, p256dh, auth, type, label, reminder_id }] }
  *
  * POST /api/push-send?test=1   (called by the app's "Send a test" button)
@@ -18,15 +18,15 @@ type Kind = 'checkin' | 'workout' | 'water' | 'meal' | 'grocery' | 'sleep' | 're
 
 // Friendly, never guilt-based. A different line is picked each day.
 const COPY: Record<Kind, { lines: string[]; url: string }> = {
-  checkin: { url: '/coach?start=checkin', lines: ['Take a moment to check in with yourself today.', 'How are you feeling today? A 20-second check-in helps.', 'Quick check-in: energy, mood, and one focus for today.'] },
+  checkin: { url: '/checkin', lines: ['Take a moment to check in with yourself today.', 'How are you feeling today? A 20-second check-in helps.', 'Quick check-in: energy, mood, and one focus for today.'] },
   workout: { url: '/training', lines: ['Your planned workout is up. Even a shorter session counts.', 'Training time. Start with the first set and see how you feel.', 'Workout on the plan today. Show up, that’s the win.'] },
   water: { url: '/', lines: ['Quick water break? A few sips adds up.', 'Time for some water.', 'Hydration check: grab a glass of water.'] },
   meal: { url: '/nutrition', lines: ['Log what you ate when you get a sec.', 'A quick food log keeps your week accurate.', 'Got a minute? Add today’s meals.'] },
   grocery: { url: '/nutrition/grocery', lines: ['Grocery run today? Your list is ready.', 'Your grocery list is waiting for you.'] },
   sleep: { url: '/', lines: ['Time to start winding down.', 'Screens down soon. Tomorrow-you will thank you.'] },
-  review: { url: '/coach?start=review', lines: ['Your weekly review is ready when you are.', 'Take five minutes to look back on your week.'] },
+  review: { url: '/progress', lines: ['Your weekly review is ready when you are.', 'Take five minutes to look back on your week.'] },
   motivation: {
-    url: '/coach',
+    url: '/',
     lines: [
       'Consistency matters more than perfection.',
       'Focus on what you can control today.',
