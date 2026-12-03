@@ -11,7 +11,7 @@
  * Nothing is stored here: the app keeps the conversation on the device / in the user's own synced records.
  */
 import Anthropic from '@anthropic-ai/sdk'
-import { json, rpc, signedInUser } from './_supabase'
+import { json, rpc, signedInUser } from './_supabase.js'
 
 const MODEL = process.env.COACH_MODEL?.trim() || 'claude-opus-5-5'
 const DAILY_LIMIT = Number(process.env.COACH_DAILY_LIMIT) || 40

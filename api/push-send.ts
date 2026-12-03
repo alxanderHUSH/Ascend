@@ -9,7 +9,7 @@
  *   VAPID_PRIVATE_KEY – required. Pairs with VITE_VAPID_PUBLIC_KEY in the app.
  */
 import * as webpush from 'web-push'
-import { json, rpc, signedInUser } from './_supabase'
+import { json, rpc, signedInUser } from './_supabase.js'
 
 const PUBLIC_KEY = process.env.VITE_VAPID_PUBLIC_KEY || 'BPwffZjIEYUvtF3-84By1qbxl12PUIGqDiIq8oPjFTVr9QcnUlyEg8vLNTA4Ts2KLkkdQXV1-Lpwbe44HTY6fMs'
 const SUBJECT = process.env.VAPID_SUBJECT || 'https://ascend-ten-wheat.vercel.app'
