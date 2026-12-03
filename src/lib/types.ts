@@ -296,7 +296,7 @@ export interface PlannedMeal extends BaseRecord {
   grams: number
 }
 
-/** Daily Apple Health aggregates (Stage 3). Only ever written by the iOS HealthKit bridge. */
+/** Daily Apple Health aggregates (Stage 3). Written by the Apple Health Shortcut via the ingest_health database function. */
 export interface HealthDaily extends BaseRecord {
   date: string
   metric: 'steps' | 'distance_km' | 'active_kcal' | 'exercise_min' | 'stand_hours' | 'resting_hr' | 'hrv_ms' | 'resp_rate'

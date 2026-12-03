@@ -10,7 +10,7 @@ Built in stages; this README tracks what works today and what is next.
 | 1 | Stack, design system, themes, navigation, dashboard, storage, accounts | **Done** |
 | 2A | Training: workout logger, routines, exercise library, PRs, strength charts, cardio, calendar | **Done** |
 | 2B | Nutrition: food database search, gram calculator, food log, saved foods/meals, my food list, grocery list, meal planning | Done |
-| 3 | Apple Health / HealthKit via native iOS app | Planned |
+| 3 | Apple Health via an iPhone Shortcut (daily steps, active energy, exercise minutes, resting HR, HRV) | Done |
 | 4 | Progress, photos, body composition, recovery, habit calendar | Planned |
 | 5 | AI Coach, check-ins, notifications | Planned |
 | 6 | Weekly/monthly reports, Apple Watch companion | Planned |
@@ -112,17 +112,24 @@ Never put a secret / `service_role` key in this repository.
 
 Redeploy after changing variables. The key lives only on the server; the browser never sees it.
 
-## Apple Health plan (Stage 3)
+## Apple Health (Stage 3)
 
-- Add Capacitor (`@capacitor/ios`) to wrap this app; enable the HealthKit capability and add
-  `NSHealthShareUsageDescription` to Info.plist.
-- A small Swift plugin (or a maintained HealthKit Capacitor plugin) requests read permission per category the user selects,
-  then runs `HKAnchoredObjectQuery` per type so each sync fetches only new/changed samples (anchors stored locally),
-  plus background delivery to refresh after Watch workouts.
-- Imported data → `healthDaily` (daily aggregates via `HKStatisticsCollectionQuery`), `workouts` (with HK UUID, route, HR),
-  and `sleep` (stages when present), all marked `source: 'apple_health'`.
-- **Requirements you'll need:** a Mac with Xcode (or a cloud Mac build service), an iPhone, and an Apple Developer
-  account ($99/year) to install on your phone beyond 7-day free provisioning and to use TestFlight.
+A website can't read HealthKit, and a native app needs a Mac and a developer account, so Ascend uses an iPhone
+Shortcut instead:
+
+1. Run `supabase/migrations/0002_health_shortcut.sql` once in the Supabase SQL editor (Database mode).
+2. In Ascend: **Profile → Apple Health → Create connection code** (requires being signed in). Only a SHA-256 hash of
+   the code is stored; creating a new code invalidates the old one.
+3. The Shortcut reads today's totals with *Find Health Samples* and POSTs them to
+   `<SUPABASE_URL>/rest/v1/rpc/ingest_health` with the `apikey` header (the public publishable key) and a JSON body:
+   `token, day (yyyy-MM-dd), steps, active_kcal, exercise_min, resting_hr, hrv_ms` (all metrics optional).
+4. `ingest_health` (security definer) resolves the owner from the code, validates the date and value ranges and
+   upserts `healthDaily` rows with ids `hk_<day>_<metric>`, so re-sending a day updates it instead of duplicating.
+   The app pulls them through normal sync. Values are labelled "Apple Health" and never estimated.
+5. A Personal Automation runs the Shortcut a few times a day. Health data is unreadable while the iPhone is locked,
+   so a run that happens while locked is simply skipped.
+
+A native HealthKit app (Capacitor + Xcode) remains possible later for workouts and sleep stages.
 
 ## Project layout
 

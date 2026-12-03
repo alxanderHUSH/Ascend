@@ -114,7 +114,7 @@ export function CardioPage({ settings }: { settings: Settings }) {
         <div className="rounded-xl border border-dashed border-line p-8 text-center">
           <Footprints className="mx-auto mb-2 size-6 text-accent" />
           <p className="font-display font-bold">No cardio logged yet</p>
-          <Note>Log a session manually. Once the iPhone app is connected, Apple Watch workouts will import here automatically.</Note>
+          <Note>Log sessions here. The Apple Health Shortcut sends daily totals (steps, energy, exercise minutes), not individual workouts, so log each run or ride here.</Note>
         </div>
       ) : (
         <div className="flex flex-col gap-4">

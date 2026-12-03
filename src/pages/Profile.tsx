@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase'
 import type { Goals, Reminder, ReminderType, Settings, ThemeChoice } from '../lib/types'
 import { displayToMl, mlToDisplay } from '../lib/units'
 import { CustomizeSheet } from './Dashboard'
+import { AppleHealthPanel } from '../features/health/AppleHealthSetup'
 
 function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
   return (
@@ -334,26 +335,7 @@ function RemindersSection({ settings }: { settings: Settings }) {
 function AppleHealthSection() {
   return (
     <Section id="apple-health" icon={<HeartPulse />} title="Apple Health">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="size-2 rounded-full bg-text-2/50" />
-        <span className="text-sm font-semibold">Not connected</span>
-      </div>
-      <div className="flex flex-col gap-3 text-sm leading-relaxed text-text-2">
-        <p>
-          Apple only lets a native iPhone app read Health data; a website or home-screen web app can't. The Ascend
-          iPhone app (Stage 3) is this same app packaged for iOS with HealthKit added. It will:
-        </p>
-        <ul className="flex flex-col gap-1 pl-1">
-          <li>• ask your permission per category: steps, workouts, heart rate, sleep, HRV and others</li>
-          <li>• import only what you allow and what your Watch actually recorded</li>
-          <li>• label every imported value “Apple Health” and never overwrite your manual entries</li>
-          <li>• skip workouts it has already imported, using Apple's own workout IDs</li>
-        </ul>
-        <p>
-          Permissions are managed on iPhone in <b className="text-text">Settings → Health → Data Access &amp; Devices → Ascend</b>.
-          You can revoke them there at any time.
-        </p>
-      </div>
+      <AppleHealthPanel />
     </Section>
   )
 }

@@ -215,21 +215,26 @@ export function ActivityCard() {
       <Card>
         <CardHeader icon={<Activity />} title="Activity" />
         <Note>
-          Steps, active energy and exercise minutes come from Apple Health through the Ascend iPhone app. Nothing is
-          estimated here, so this stays empty until you connect it.
+          Steps, active energy, exercise minutes and heart data come from Apple Health through your iPhone Shortcut. Nothing is
+          estimated here, so this stays empty until today’s numbers arrive.
         </Note>
+        <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+          Set up Apple Health <ChevronRight className="size-4" />
+        </Link>
       </Card>
     )
   }
+  const last = metrics?.reduce((m, x) => Math.max(m, x.updatedAt), 0)
   const tiles = [
     { label: 'Steps', v: get('steps'), fmt: (n: number) => Math.round(n).toLocaleString() },
     { label: 'Active energy', v: get('active_kcal'), fmt: (n: number) => `${Math.round(n)} kcal` },
     { label: 'Exercise', v: get('exercise_min'), fmt: (n: number) => `${Math.round(n)} min` },
-    { label: 'Distance', v: get('distance_km'), fmt: (n: number) => `${n.toFixed(1)} km` },
+    { label: 'Resting HR', v: get('resting_hr'), fmt: (n: number) => `${Math.round(n)} bpm` },
   ]
+  const hrv = get('hrv_ms')
   return (
     <Card>
-      <CardHeader icon={<Activity />} title="Activity" meta="Apple Health" />
+      <CardHeader icon={<Activity />} title="Activity" meta={last ? `Apple Health · ${format(last, 'h:mm a')}` : 'Apple Health'} />
       <div className="grid grid-cols-2 gap-3">
         {tiles.map((t) => (
           <div key={t.label} className="rounded-lg bg-bg-2 px-3 py-2">
@@ -238,6 +243,7 @@ export function ActivityCard() {
           </div>
         ))}
       </div>
+      {hrv != null && <p className="mt-3 text-xs text-text-2">HRV {Math.round(hrv)} ms today</p>}
     </Card>
   )
 }
@@ -253,11 +259,11 @@ export function HealthStatusCard() {
       </div>
       <p className="mt-2 text-sm text-text-2">
         {last
-          ? `Last synced ${format(last.updatedAt, 'MMM d, h:mm a')}`
-          : 'Apple only allows Health data to be read by a native iPhone app. The Ascend iPhone app (next stages) asks for your permission and syncs here.'}
+          ? `Last data ${format(last.updatedAt, 'MMM d, h:mm a')}, via your iPhone Shortcut.`
+          : 'Connect with an iPhone Shortcut that sends your daily steps, energy, exercise and heart data. No Mac needed.'}
       </p>
       <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
-        Connection details <ChevronRight className="size-4" />
+        {last ? 'Connection details' : 'Set up Apple Health'} <ChevronRight className="size-4" />
       </Link>
     </Card>
   )

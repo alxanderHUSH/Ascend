@@ -22,7 +22,7 @@ import type {
 
 /**
  * Local-first database (IndexedDB). This is the source of truth on each device:
- * it works offline, survives reloads, and is what the iOS HealthKit bridge writes into.
+ * it works offline, survives reloads, and receives Apple Health data (via the iPhone Shortcut) through sync.
  * When cloud sync is configured, `sync.ts` mirrors these tables to Supabase.
  */
 class AscendDB extends Dexie {
