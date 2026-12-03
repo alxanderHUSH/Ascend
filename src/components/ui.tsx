@@ -79,7 +79,7 @@ export function IconButton({
       title={label}
       {...props}
       className={cx(
-        'inline-flex size-9 items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-bg-2 hover:text-text [&_svg]:size-[18px]',
+        'inline-flex size-9 items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-bg-2 hover:text-text disabled:pointer-events-none disabled:opacity-30 [&_svg]:size-[18px]',
         className,
       )}
     >

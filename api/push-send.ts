@@ -24,7 +24,7 @@ const COPY: Record<Kind, { lines: string[]; url: string }> = {
   meal: { url: '/nutrition', lines: ['Log what you ate when you get a sec.', 'A quick food log keeps your week accurate.', 'Got a minute? Add today’s meals.'] },
   grocery: { url: '/nutrition/grocery', lines: ['Grocery run today? Your list is ready.', 'Your grocery list is waiting for you.'] },
   sleep: { url: '/', lines: ['Time to start winding down.', 'Screens down soon. Tomorrow-you will thank you.'] },
-  review: { url: '/progress', lines: ['Your weekly review is ready when you are.', 'Take five minutes to look back on your week.'] },
+  review: { url: '/progress/reports', lines: ['Your weekly review is ready when you are.', 'Take five minutes to look back on your week.'] },
   motivation: {
     url: '/',
     lines: [

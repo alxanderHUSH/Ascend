@@ -7,12 +7,13 @@ const TABS = [
   { to: '/progress/photos', label: 'Photos' },
   { to: '/progress/recovery', label: 'Recovery' },
   { to: '/progress/habits', label: 'Habits' },
+  { to: '/progress/reports', label: 'Reports' },
 ]
 
 export function ProgressLayout() {
   return (
     <>
-      <nav aria-label="Progress sections" className="-mx-4 mb-5 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
+      <nav aria-label="Progress sections" className="-mx-4 mb-5 flex print:hidden gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
         {TABS.map((t) => (
           <NavLink
             key={t.to}

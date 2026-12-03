@@ -135,3 +135,24 @@ input[type='number']::-webkit-inner-spin-button {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Printing / Save as PDF (reports): paper-friendly colours in either theme. */
+@media print {
+  :root,
+  [data-theme] {
+    --bg: #ffffff;
+    --bg-2: #ffffff;
+    --card: #ffffff;
+    --text: #111111;
+    --text-2: #555555;
+    --border: #d4d4d4;
+    color-scheme: light;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .animate-rise {
+    animation: none;
+  }
+}

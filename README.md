@@ -13,7 +13,7 @@ Built in stages; this README tracks what works today and what is next.
 | 3 | Apple Health via an iPhone Shortcut (daily steps, active energy, exercise minutes, resting HR, HRV) | Done |
 | 4 | Progress, photos, body composition, recovery, habit calendar | Done |
 | 5 | Check-ins, notifications | Done (notifications need the setup below) |
-| 6 | Weekly/monthly reports, Apple Watch companion | Planned |
+| 6 | Weekly/monthly reports (Apple Watch app skipped: it needs a paid Apple developer account) | Done |
 | 7 | Full testing & refinement | Planned |
 
 **Working in Stage 1:** onboarding, Black/Red and Blue/White themes (+ match-device), sidebar (desktop) / bottom nav (mobile),
@@ -48,6 +48,16 @@ dashboard "Today" card that shows your check-in and highlights computed from you
 workout, water, meals, grocery, motivation, weekly review, wind-down) with per-reminder times, days and on/off,
 several per type, max 8 a day. The AI coach was removed so nothing in the app can incur charges. The personal WHY
 section was removed at the user's request.
+
+**Working in Stage 6:** Progress → Reports, a weekly (Monday–Sunday) or monthly report for any past period, each
+compared with the period before: training (workouts, time, strength volume, cardio distance, personal records),
+nutrition (days logged, average calories/protein on logged days), water, sleep, Apple Health activity, habits,
+check-ins and body changes. Sections with no data are hidden, and highlights only call out what went well. Share
+sends a plain-text summary; Print / PDF uses paper-friendly colours. The weekly-review notification opens it.
+
+**Apple Watch:** a native watch app needs Xcode on a Mac and a paid Apple Developer account, so it is not built.
+Free paths already cover the Watch: Ascend notifications show on the Watch automatically, and steps, active energy,
+exercise minutes, heart rate and sleep recorded by the Watch reach Ascend through Apple Health and the Shortcut.
 
 **Honestly not working until configured:** notifications need `VAPID_PRIVATE_KEY` and the `0004` database update
 (see below). Without them the app says so plainly.

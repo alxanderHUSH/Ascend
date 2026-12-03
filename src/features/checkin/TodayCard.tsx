@@ -48,7 +48,15 @@ export function TodayCard({ settings }: { settings: Settings }) {
 
   return (
     <Card>
-      <CardHeader icon={<Sun />} title="Today" />
+      <CardHeader
+        icon={<Sun />}
+        title="Today"
+        action={
+          <Link to="/progress/reports" className="text-xs font-semibold text-accent">
+            Weekly report
+          </Link>
+        }
+      />
       <div className="flex flex-col gap-3">
         <Link
           to="/checkin"

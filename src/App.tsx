@@ -13,6 +13,7 @@ import { HabitsPage } from './features/progress/Habits'
 import { PhotosPage } from './features/progress/Photos'
 import { ProgressLayout } from './features/progress/ProgressLayout'
 import { RecoveryPage } from './features/progress/Recovery'
+import { ReportsPage } from './features/progress/Reports'
 import { TrendsPage } from './features/progress/Trends'
 import { FoodLogPage } from './features/nutrition/FoodLog'
 import { FoodsPage } from './features/nutrition/Foods'
@@ -65,6 +66,7 @@ export default function App() {
                 <Route path="photos" element={<PhotosPage />} />
                 <Route path="recovery" element={<RecoveryPage settings={settings} />} />
                 <Route path="habits" element={<HabitsPage />} />
+                <Route path="reports" element={<ReportsPage settings={settings} />} />
               </Route>
               <Route path="checkin" element={<CheckinPage />} />
               <Route path="coach" element={<Navigate to="/checkin" replace />} />

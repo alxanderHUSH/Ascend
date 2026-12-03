@@ -28,7 +28,7 @@ export function AppLayout() {
   return (
     <div className="min-h-dvh lg:flex">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-bg-2 px-3 py-5 lg:flex">
+      <aside className="sticky top-0 hidden print:hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-bg-2 px-3 py-5 lg:flex">
         <Link to="/" className="mb-8 flex items-center gap-2.5 px-3">
           <Logo />
           <span className="font-display text-lg font-extrabold tracking-tight">Ascend</span>
@@ -73,7 +73,7 @@ export function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="pt-safe sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur lg:hidden">
+        <header className="pt-safe sticky top-0 z-30 print:hidden border-b border-line bg-bg/90 backdrop-blur lg:hidden">
           <div className="flex h-14 items-center gap-2.5 px-4">
             <Link to="/" className="flex items-center gap-2" aria-label="Ascend home">
               <Logo size={26} />
@@ -100,7 +100,7 @@ export function AppLayout() {
       {/* Mobile bottom nav */}
       <nav
         aria-label="Primary"
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur lg:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 print:hidden border-t border-line bg-bg/95 backdrop-blur lg:hidden"
       >
         <div className="grid h-16 grid-cols-5">
           {NAV.map(({ to, label, icon: Icon, end }) => (
