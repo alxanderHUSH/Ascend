@@ -70,7 +70,7 @@ export function MealPlanPage() {
           <p role="status" className="ml-auto text-xs text-text-2">
             {status.text}{' '}
             {status.grocery ? (
-              <Link to="/nutrition/grocery" className="font-semibold text-accent">
+              <Link to="/nutrition/grocery" className="font-semibold text-accent-ink">
                 Open list
               </Link>
             ) : null}
@@ -80,10 +80,10 @@ export function MealPlanPage() {
 
       {myList.length === 0 && (
         <div className="mb-4 flex items-start gap-3 rounded-xl border border-dashed border-line px-4 py-3">
-          <ListPlus className="mt-0.5 size-5 shrink-0 text-accent" />
+          <ListPlus className="mt-0.5 size-5 shrink-0 text-accent-ink" />
           <p className="text-sm text-text-2">
             The planner only uses foods from <b className="text-text">your food list</b>, which is empty.{' '}
-            <Link to="/nutrition/foods" className="font-semibold text-accent">
+            <Link to="/nutrition/foods" className="font-semibold text-accent-ink">
               Add foods to your list
             </Link>{' '}
             to start planning.
@@ -100,7 +100,7 @@ export function MealPlanPage() {
               <div className="flex items-baseline gap-2 border-b border-line px-4 py-2.5">
                 <h2 className="font-display text-sm font-bold">{format(parseDay(d), 'EEEE')}</h2>
                 <span className="text-xs text-text-2">{format(parseDay(d), 'MMM d')}</span>
-                {d === today && <span className="text-[10px] font-bold uppercase text-accent">Today</span>}
+                {d === today && <span className="text-[10px] font-bold uppercase text-accent-ink">Today</span>}
                 {kcal > 0 && <span className="tabular ml-auto text-xs font-semibold">{kcal} kcal</span>}
               </div>
               <div className="divide-y divide-line">

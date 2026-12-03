@@ -69,7 +69,7 @@ export function BodyPage({ settings }: { settings: Settings }) {
 
       {entries.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-6 text-center">
-          <Scale className="mx-auto mb-2 size-6 text-accent" />
+          <Scale className="mx-auto mb-2 size-6 text-accent-ink" />
           <h2 className="font-display font-bold">No body check-ins yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-text-2">
             Log whatever you like, whenever you like: weight, a body-fat estimate from a scale, or tape measurements. Every
@@ -277,7 +277,7 @@ export function BodySheet({ date: initialDate, onClose, settings }: { date: stri
         <button
           type="button"
           onClick={() => setShowMeas((v) => !v)}
-          className="flex items-center gap-1.5 text-sm font-semibold text-accent"
+          className="flex items-center gap-1.5 text-sm font-semibold text-accent-ink"
           aria-expanded={showMeas}
         >
           <ChevronDown className={cx('size-4 transition-transform', showMeas && 'rotate-180')} /> Measurements ({len})
@@ -303,7 +303,7 @@ export function BodySheet({ date: initialDate, onClose, settings }: { date: stri
         )}
         <Field label="Notes">{(id) => <TextArea id={id} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional" className="min-h-16" />}</Field>
         {error && (
-          <p role="alert" className="text-sm text-accent">
+          <p role="alert" className="text-sm text-accent-ink">
             {error}
           </p>
         )}

@@ -94,7 +94,7 @@ export function HabitsCard() {
             })}
           </ul>
           {total > 0 && done === total && (
-            <p className="mt-3 text-sm font-semibold text-accent">Every habit checked off today. Nicely done.</p>
+            <p className="mt-3 text-sm font-semibold text-accent-ink">Every habit checked off today. Nicely done.</p>
           )}
         </>
       )}

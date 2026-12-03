@@ -22,7 +22,7 @@ export function CheckinPage() {
             <CheckinForm existing={today} submitLabel={today ? 'Update check-in' : 'Save check-in'} onSaved={() => setSaved(true)} />
           )}
           {saved && (
-            <p role="status" className="mt-3 text-sm font-semibold text-accent">
+            <p role="status" className="mt-3 text-sm font-semibold text-accent-ink">
               Saved. Thanks for checking in.
             </p>
           )}

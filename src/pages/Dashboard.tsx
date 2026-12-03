@@ -57,7 +57,7 @@ export function Dashboard({ settings }: { settings: Settings }) {
     <>
       <header className="mb-6 flex items-end gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">{format(now, 'EEEE, MMMM d')}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent-ink">{format(now, 'EEEE, MMMM d')}</p>
           <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
             {greeting(now)}
             {settings.name ? `, ${settings.name}` : ''}

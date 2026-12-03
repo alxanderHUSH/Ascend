@@ -45,7 +45,7 @@ function CopyRow({ label, value, mono = true }: { label: string; value: string; 
               /* Clipboard blocked: the value is selectable below. */
             }
           }}
-          className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-accent"
+          className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-accent-ink"
           aria-label={`Copy ${label}`}
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? 'Copied' : 'Copy'}
@@ -160,7 +160,7 @@ export function AppleHealthPanel() {
         )}
       </div>
       {error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-accent-ink">
           {error}
         </p>
       )}

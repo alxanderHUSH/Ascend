@@ -30,7 +30,8 @@ export function FoodLogPage({ settings }: { settings: Settings }) {
 
   return (
     <>
-      <div className="mb-4 flex items-center gap-2">
+      <h1 className="sr-only">Food log</h1>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <IconButton label="Previous day" onClick={() => shift(-1)}>
           <ChevronLeft />
         </IconButton>

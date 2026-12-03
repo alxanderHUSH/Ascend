@@ -33,7 +33,7 @@ export function CardHeader({
 }) {
   return (
     <div className="mb-3 flex items-center gap-2">
-      {icon && <span className="text-accent [&_svg]:size-[18px]">{icon}</span>}
+      {icon && <span className="text-accent-ink [&_svg]:size-[18px]">{icon}</span>}
       <h2 className="font-display text-[15px] font-bold tracking-tight">{title}</h2>
       {meta && <span className="text-xs text-text-2">{meta}</span>}
       <div className="ml-auto flex items-center gap-1">{action}</div>
@@ -59,7 +59,7 @@ export function Button({
         variant === 'primary' && 'bg-accent text-on-accent hover:bg-accent-2',
         variant === 'secondary' && 'border border-line bg-bg-2 text-text hover:border-accent/60',
         variant === 'ghost' && 'text-text-2 hover:text-text hover:bg-bg-2',
-        variant === 'danger' && 'border border-accent/50 text-accent hover:bg-accent-soft',
+        variant === 'danger' && 'border border-accent/50 text-accent-ink hover:bg-accent-soft',
         className,
       )}
     />
@@ -322,7 +322,7 @@ export function SourceBadge({ source }: { source: DataSource }) {
     <span
       className={cx(
         'inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
-        source === 'apple_health' ? 'bg-accent-soft text-accent' : 'bg-bg-2 text-text-2',
+        source === 'apple_health' ? 'bg-accent-soft text-accent-ink' : 'bg-bg-2 text-text-2',
       )}
     >
       {source === 'apple_health' ? 'Apple Health' : 'Manual'}

@@ -52,7 +52,7 @@ export function TodayCard({ settings }: { settings: Settings }) {
         icon={<Sun />}
         title="Today"
         action={
-          <Link to="/progress/reports" className="text-xs font-semibold text-accent">
+          <Link to="/progress/reports" className="text-xs font-semibold text-accent-ink">
             Weekly report
           </Link>
         }
@@ -62,7 +62,7 @@ export function TodayCard({ settings }: { settings: Settings }) {
           to="/checkin"
           className="flex items-center gap-3 rounded-lg border border-line bg-bg-2 px-3 py-2.5 hover:border-accent/60"
         >
-          <ClipboardCheck className="size-[18px] text-accent" />
+          <ClipboardCheck className="size-[18px] text-accent-ink" />
           <span className="min-w-0 flex-1 text-sm">
             {checkin ? (
               <>

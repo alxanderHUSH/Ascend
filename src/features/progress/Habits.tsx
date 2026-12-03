@@ -32,7 +32,7 @@ export function HabitsPage() {
       <PageHeader title="Habits" subtitle="Daily check-offs, your week, your month" />
       {recent.length > 0 && (
         <div className="mb-4 flex items-start gap-3 rounded-xl border border-accent/40 bg-accent-soft p-4">
-          <PartyPopper className="mt-0.5 size-5 shrink-0 text-accent" />
+          <PartyPopper className="mt-0.5 size-5 shrink-0 text-accent-ink" />
           <div>
             <p className="font-display font-bold">Milestone{recent.length === 1 ? '' : 's'} this week</p>
             <ul className="mt-1 text-sm">
@@ -83,7 +83,7 @@ export function HabitsPage() {
             <ul className="grid gap-2 sm:grid-cols-2">
               {milestones.slice(0, 12).map((m) => (
                 <li key={`${m.habitId}${m.kind}${m.n}`} className="flex items-center gap-3 rounded-lg bg-bg-2 px-3 py-2">
-                  <Award className="size-4 shrink-0 text-accent" />
+                  <Award className="size-4 shrink-0 text-accent-ink" />
                   <span className="min-w-0 flex-1 text-sm">{milestoneText(m)}</span>
                   <span className="shrink-0 text-[11px] text-text-2">{format(parseDay(m.date), 'MMM d')}</span>
                 </li>
@@ -124,10 +124,10 @@ function WeekOverview({ habits, isDoneOn }: { habits: Habit[]; isDoneOn: (h: str
           </>
         }
       />
-      <div className="grid grid-cols-[minmax(0,1fr)_repeat(7,32px)] items-center gap-x-1 gap-y-1.5">
+      <div className="grid grid-cols-[minmax(2.5rem,1fr)_repeat(7,minmax(0,32px))] items-center gap-x-1 gap-y-1.5">
         <span />
         {days.map((d) => (
-          <span key={d} className={cx('text-center text-[11px] font-semibold', d === today ? 'text-accent' : 'text-text-2')}>
+          <span key={d} className={cx('text-center text-[11px] font-semibold', d === today ? 'text-accent-ink' : 'text-text-2')}>
             {format(parseDay(d), 'EEEEE')}
           </span>
         ))}

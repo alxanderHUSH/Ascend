@@ -55,6 +55,7 @@ export function ReportsPage({ settings }: { settings: Settings }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <h1 className="sr-only">Reports</h1>
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <Segmented label="Report period" value={period.kind} onChange={(k) => setKind(k)} options={KINDS} />
         <div className="ml-auto flex items-center gap-1">
@@ -69,7 +70,7 @@ export function ReportsPage({ settings }: { settings: Settings }) {
 
       <header className="flex flex-wrap items-end gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">{period.kind === 'week' ? 'Weekly report' : 'Monthly report'}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent-ink">{period.kind === 'week' ? 'Weekly report' : 'Monthly report'}</p>
           <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight sm:text-2xl">{period.label}</h2>
           {isCurrent && period.elapsed > 0 && (
             <p className="mt-0.5 text-xs text-text-2">

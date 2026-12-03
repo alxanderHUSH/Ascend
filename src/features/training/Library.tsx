@@ -83,7 +83,7 @@ export function LibraryPage() {
             label={favOnly ? 'Show all exercises' : 'Show favourites only'}
             aria-pressed={favOnly}
             onClick={() => setFavOnly((v) => !v)}
-            className={cx('h-10 w-10 border border-line', favOnly && 'border-accent text-accent')}
+            className={cx('h-10 w-10 border border-line', favOnly && 'border-accent text-accent-ink')}
           >
             <Star className={cx(favOnly && 'fill-accent')} />
           </IconButton>
@@ -127,7 +127,7 @@ export function LibraryPage() {
                       </span>
                     </Link>
                     <IconButton label={favs.includes(e.id) ? `Unfavourite ${e.name}` : `Favourite ${e.name}`} className="mr-2" onClick={() => toggleFavorite(e.id, favs)}>
-                      <Star className={cx(favs.includes(e.id) && 'fill-accent text-accent')} />
+                      <Star className={cx(favs.includes(e.id) && 'fill-accent text-accent-ink')} />
                     </IconButton>
                   </li>
                 ))}
@@ -154,7 +154,7 @@ export function ExerciseDetail() {
     return (
       <div className="py-16 text-center">
         <p className="text-text-2">Exercise not found.</p>
-        <Link to="/training/library" className="mt-2 inline-block font-semibold text-accent">
+        <Link to="/training/library" className="mt-2 inline-block font-semibold text-accent-ink">
           Back to library
         </Link>
       </div>
@@ -172,7 +172,7 @@ export function ExerciseDetail() {
       </button>
       <div className="mb-4 flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">
+          <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
             {e.type} · {e.equipment}
             {e.custom ? ' · Custom' : ''}
           </p>
@@ -186,7 +186,7 @@ export function ExerciseDetail() {
           </div>
         </div>
         <IconButton label={favs.includes(e.id) ? 'Unfavourite' : 'Favourite'} onClick={() => toggleFavorite(e.id, favs)}>
-          <Star className={cx(favs.includes(e.id) && 'fill-accent text-accent')} />
+          <Star className={cx(favs.includes(e.id) && 'fill-accent text-accent-ink')} />
         </IconButton>
         {e.custom && (
           <>
@@ -212,7 +212,7 @@ export function ExerciseDetail() {
           <CardHeader title="How to do it" />
           {e.instructions ? <p className="text-sm leading-relaxed text-text-2">{e.instructions}</p> : <Note>No instructions added.</Note>}
           {e.videoUrl && (
-            <a href={e.videoUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+            <a href={e.videoUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink">
               Watch demonstration <ExternalLink className="size-3.5" />
             </a>
           )}
@@ -242,7 +242,7 @@ export function ExerciseDetail() {
             <ul className="divide-y divide-line">
               {[...sessions].reverse().slice(0, 20).map((s) => (
                 <li key={s.workoutId + s.entry.id}>
-                  <Link to={`/training/workout/${s.workoutId}`} className="flex flex-col gap-0.5 py-2.5 hover:text-accent sm:flex-row sm:items-center sm:gap-3">
+                  <Link to={`/training/workout/${s.workoutId}`} className="flex flex-col gap-0.5 py-2.5 hover:text-accent-ink sm:flex-row sm:items-center sm:gap-3">
                     <span className="w-24 shrink-0 text-xs text-text-2">{format(parseDay(s.date), 'EEE, MMM d')}</span>
                     <span className="text-sm tabular">
                       {doneSets(s.entry)

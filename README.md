@@ -14,7 +14,7 @@ Built in stages; this README tracks what works today and what is next.
 | 4 | Progress, photos, body composition, recovery, habit calendar | Done |
 | 5 | Check-ins, notifications | Done (notifications need the setup below) |
 | 6 | Weekly/monthly reports (Apple Watch app skipped: it needs a paid Apple developer account) | Done |
-| 7 | Full testing & refinement | Planned |
+| 7 | Full testing & refinement | Done |
 
 **Working in Stage 1:** onboarding, Black/Red and Blue/White themes (+ match-device), sidebar (desktop) / bottom nav (mobile),
 customisable dashboard (show/hide/reorder cards), water tracking (quick-add sizes, custom amounts, undo, delete, 7-day trend),
@@ -54,6 +54,16 @@ compared with the period before: training (workouts, time, strength volume, card
 nutrition (days logged, average calories/protein on logged days), water, sleep, Apple Health activity, habits,
 check-ins and body changes. Sections with no data are hidden, and highlights only call out what went well. Share
 sends a plain-text summary; Print / PDF uses paper-friendly colours. The weekly-review notification opens it.
+
+**Stage 7 (testing & refinement):** every screen checked on phone and desktop in both themes with automated
+accessibility checks (axe, WCAG 2 AA): no errors, no sideways scrolling, no violations. Fixes: colour contrast
+(separate red for text vs. buttons), page headings for screen readers, larger-text layouts on small iPhones, settings
+changes that could undo each other when tapped quickly, a stale Reminders note, sleep average now includes Apple
+Health nights, restoring a backup now survives an earlier deletion, clearer message for a wrong backup file.
+Tested with a year of data (~7,500 records): every screen ready in under 0.4 s. Offline use, export → delete →
+restore, unit switching and push sending were tested. Security: database rules reviewed, no secrets in the repo or
+its history, and security headers added (Content-Security-Policy, no framing, nosniff, referrer policy). Everyday
+instructions and an on-phone checklist are in [GUIDE.md](GUIDE.md).
 
 **Apple Watch:** a native watch app needs Xcode on a Mac and a paid Apple Developer account, so it is not built.
 Free paths already cover the Watch: Ascend notifications show on the Watch automatically, and steps, active energy,

@@ -32,7 +32,7 @@ export function WorkoutCard({ settings }: { settings: Settings }) {
         icon={<Dumbbell />}
         title="Workout"
         action={
-          <Link to="/training" className="text-xs font-semibold text-accent">
+          <Link to="/training" className="text-xs font-semibold text-accent-ink">
             Training
           </Link>
         }
@@ -41,7 +41,7 @@ export function WorkoutCard({ settings }: { settings: Settings }) {
         <Link to={`/training/workout/${active.id}`} className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2.5">
           <span className="size-2 rounded-full bg-accent" />
           <span className="flex-1 text-sm font-semibold">{active.name} in progress</span>
-          <span className="text-xs font-semibold text-accent">Resume</span>
+          <span className="text-xs font-semibold text-accent-ink">Resume</span>
         </Link>
       ) : done.length > 0 ? (
         <ul className="flex flex-col gap-2">
@@ -110,7 +110,7 @@ export function NutritionCard({ settings }: { settings: Settings }) {
         icon={<Salad />}
         title="Nutrition"
         action={
-          <Link to="/nutrition" className="text-xs font-semibold text-accent">
+          <Link to="/nutrition" className="text-xs font-semibold text-accent-ink">
             Log food
           </Link>
         }
@@ -134,7 +134,7 @@ export function NutritionCard({ settings }: { settings: Settings }) {
       {entries && entries.length === 0 && (
         <p className="mt-3 text-xs text-text-2">
           Nothing logged yet today.{' '}
-          <Link to="/nutrition" className="font-semibold text-accent">
+          <Link to="/nutrition" className="font-semibold text-accent-ink">
             Log food
           </Link>
           {!g.calories && ' · Targets are optional; set your own in Profile → Goals.'}
@@ -158,7 +158,7 @@ export function ActivityCard() {
           Steps, active energy, exercise minutes and heart data come from Apple Health through your iPhone Shortcut. Nothing is
           estimated here, so this stays empty until today’s numbers arrive.
         </Note>
-        <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+        <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent-ink">
           Set up Apple Health <ChevronRight className="size-4" />
         </Link>
       </Card>
@@ -202,7 +202,7 @@ export function HealthStatusCard() {
           ? `Last data ${format(last.updatedAt, 'MMM d, h:mm a')}, via your iPhone Shortcut.`
           : 'Connect with an iPhone Shortcut that sends your daily steps, energy, exercise and heart data. No Mac needed.'}
       </p>
-      <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent">
+      <Link to="/profile#apple-health" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent-ink">
         {last ? 'Connection details' : 'Set up Apple Health'} <ChevronRight className="size-4" />
       </Link>
     </Card>
@@ -248,7 +248,7 @@ export function ConsistencyCard({ settings }: { settings: Settings }) {
       <div className="grid grid-cols-[72px_repeat(7,1fr)] items-center gap-x-1.5 gap-y-2">
         <span />
         {days.map((d) => (
-          <span key={d} className={cx('text-center text-[11px] font-semibold', d === today ? 'text-accent' : 'text-text-2')}>
+          <span key={d} className={cx('text-center text-[11px] font-semibold', d === today ? 'text-accent-ink' : 'text-text-2')}>
             {format(parseDay(d), 'EEEEE')}
           </span>
         ))}
@@ -289,6 +289,7 @@ function Row({ label, cells, today }: { label: string; cells: { date: string; v:
 export function RemindersCard({ settings }: { settings: Settings }) {
   const now = new Date()
   const hhmm = format(now, 'HH:mm')
+  const pushOn = useLiveQuery(async () => !!(await db.meta.get('pushEnabled')), [])
   const upcoming = settings.reminders
     .filter((r) => r.enabled && r.days.includes(now.getDay()) && r.time >= hhmm)
     .sort((a, b) => a.time.localeCompare(b.time))
@@ -298,7 +299,7 @@ export function RemindersCard({ settings }: { settings: Settings }) {
         icon={<Bell />}
         title="Reminders"
         action={
-          <Link to="/profile#reminders" className="text-xs font-semibold text-accent">
+          <Link to="/profile#reminders" className="text-xs font-semibold text-accent-ink">
             Edit
           </Link>
         }
@@ -317,9 +318,20 @@ export function RemindersCard({ settings }: { settings: Settings }) {
       ) : (
         <Note>{settings.reminders.length ? 'Nothing else scheduled for today.' : 'No reminders set up yet.'}</Note>
       )}
-      <p className="mt-3 text-[11px] text-text-2">
-        This is your schedule. Phone and watch notifications are switched on in a later stage.
-      </p>
+      {pushOn !== undefined && (
+        <p className="mt-3 text-[11px] text-text-2">
+          {pushOn ? (
+            'Notifications are on for this device (they also show on a paired Apple Watch).'
+          ) : (
+            <>
+              Want these on your phone?{' '}
+              <Link to="/profile#reminders" className="font-semibold text-accent-ink">
+                Turn on notifications
+              </Link>
+            </>
+          )}
+        </p>
+      )}
     </Card>
   )
 }
@@ -347,7 +359,7 @@ export function ProgressCard({ settings }: { settings: Settings }) {
         icon={<LineChart />}
         title="Progress"
         action={
-          <Link to="/progress" className="text-xs font-semibold text-accent">
+          <Link to="/progress" className="text-xs font-semibold text-accent-ink">
             Trends <ChevronRight className="inline size-3.5" />
           </Link>
         }
@@ -368,7 +380,7 @@ export function ProgressCard({ settings }: { settings: Settings }) {
       ) : (
         <div className="flex flex-col items-start gap-3">
           <Note>Body check-ins and progress photos are optional. Your training, sleep and habit trends are on the Progress page.</Note>
-          <Link to="/progress/body" className="text-sm font-semibold text-accent">
+          <Link to="/progress/body" className="text-sm font-semibold text-accent-ink">
             Log a body check-in →
           </Link>
         </div>

@@ -45,7 +45,7 @@ export function HistoryPage({ settings }: { settings: Settings }) {
       </div>
       {months.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-8 text-center">
-          <History className="mx-auto mb-2 size-6 text-accent" />
+          <History className="mx-auto mb-2 size-6 text-accent-ink" />
           <Note>No sessions yet. Everything you log shows up here, newest first.</Note>
         </div>
       ) : (

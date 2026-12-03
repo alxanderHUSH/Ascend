@@ -54,6 +54,7 @@ export function WorkoutEditor() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <h1 className="sr-only">Workout</h1>
       <div className="mb-4 flex items-center gap-2">
         <Link to="/training" className="inline-flex items-center gap-1 text-sm font-semibold text-text-2 hover:text-text">
           <ArrowLeft className="size-4" /> Training
@@ -97,7 +98,7 @@ export function WorkoutEditor() {
       {!active && prs && prs.length > 0 && (
         <Card className="mb-4 border-accent/40">
           <div className="flex items-start gap-3">
-            <Trophy className="mt-0.5 size-5 shrink-0 text-accent" />
+            <Trophy className="mt-0.5 size-5 shrink-0 text-accent-ink" />
             <div>
               <p className="font-display font-bold">
                 {prs.length} personal record{prs.length > 1 ? 's' : ''} in this session
@@ -210,7 +211,7 @@ function MissingWorkout() {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-text-2">This workout doesn't exist anymore.</p>
-      <Link to="/training" className="mt-3 inline-block font-semibold text-accent">
+      <Link to="/training" className="mt-3 inline-block font-semibold text-accent-ink">
         Back to Training
       </Link>
     </div>
@@ -238,7 +239,7 @@ function ElapsedPill({ since }: { since: number | null }) {
   const mm = Math.floor((s % 3600) / 60)
   const ss = s % 60
   return (
-    <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent tabular">
+    <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent-ink tabular">
       <Clock className="size-3.5" />
       {hh ? `${hh}:` : ''}
       {String(mm).padStart(hh ? 2 : 1, '0')}:{String(ss).padStart(2, '0')}
@@ -296,7 +297,7 @@ function ExerciseBlock({
   return (
     <Card className="!p-0">
       <div className="flex items-center gap-2 px-4 pb-2 pt-3.5">
-        <Link to={`/training/exercise/${we.exerciseId}`} className="min-w-0 flex-1 truncate font-display text-base font-bold hover:text-accent">
+        <Link to={`/training/exercise/${we.exerciseId}`} className="min-w-0 flex-1 truncate font-display text-base font-bold hover:text-accent-ink">
           {name}
         </Link>
         <div className="relative">
@@ -487,7 +488,7 @@ function SetRow({
         aria-label={`Delete set ${n}`}
         disabled={!canDelete}
         onClick={onDelete}
-        className="flex size-7 items-center justify-center rounded-md text-text-2 hover:text-accent disabled:opacity-0"
+        className="flex size-7 items-center justify-center rounded-md text-text-2 hover:text-accent-ink disabled:opacity-0"
       >
         <X className="size-4" />
       </button>

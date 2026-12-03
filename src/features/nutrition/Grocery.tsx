@@ -126,7 +126,7 @@ export function GroceryPage() {
 
         {!active || active.items.length === 0 ? (
           <div className="mt-5 text-center">
-            <ShoppingCart className="mx-auto mb-2 size-6 text-accent" />
+            <ShoppingCart className="mx-auto mb-2 size-6 text-accent-ink" />
             <Note>Your list is empty. Add items above, or send a week of planned meals here from the Plan tab.</Note>
           </div>
         ) : (

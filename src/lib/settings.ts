@@ -80,9 +80,23 @@ export function useSettings(): Settings | undefined {
   return useLiveQuery(async () => withDefaults(await db.settings.get('me')), [])
 }
 
-export async function updateSettings(patch: Partial<Settings>) {
-  const current = withDefaults(await db.settings.get('me'))
-  await save<Settings>('settings', { ...current, ...patch, id: 'me' })
+type SettingsPatch = Omit<Partial<Settings>, 'units' | 'goals'> & { units?: Partial<Settings['units']>; goals?: Partial<Settings['goals']> }
+
+/**
+ * Saves a change to the settings. Units and goals are merged field by field, and the
+ * read-modify-write runs in one transaction, so quick successive changes never undo each other.
+ */
+export async function updateSettings(patch: SettingsPatch) {
+  await db.transaction('rw', db.settings, async () => {
+    const current = withDefaults(await db.settings.get('me'))
+    await save<Settings>('settings', {
+      ...current,
+      ...patch,
+      units: { ...current.units, ...patch.units },
+      goals: { ...current.goals, ...patch.goals },
+      id: 'me',
+    })
+  })
 }
 
 export function useWhy(): Why | undefined {

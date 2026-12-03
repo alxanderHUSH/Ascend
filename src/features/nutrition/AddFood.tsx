@@ -31,7 +31,7 @@ export function KindBadge({ kind }: { kind: Food['kind'] | FoodResult['kind'] })
     <span
       className={cx(
         'rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
-        kind === 'generic' ? 'bg-accent-soft text-accent' : 'bg-bg-2 text-text-2 border border-line',
+        kind === 'generic' ? 'bg-accent-soft text-accent-ink' : 'bg-bg-2 text-text-2 border border-line',
       )}
     >
       {kind === 'generic' ? 'Whole / generic' : kind === 'branded' ? 'Packaged' : 'Custom'}
@@ -139,7 +139,7 @@ export function AmountPicker({
 function Cell({ label, v, big }: { label: string; v: number | null | undefined; big?: boolean }) {
   return (
     <div>
-      <div className={cx('font-display tabular font-bold', big ? 'text-xl text-accent' : 'text-base')}>
+      <div className={cx('font-display tabular font-bold', big ? 'text-xl text-accent-ink' : 'text-base')}>
         {v == null ? '–' : big ? v : Math.round(v * 10) / 10}
       </div>
       <div className="text-[10px] text-text-2">{label}{!big && v != null ? ' g' : ''}</div>
@@ -195,7 +195,7 @@ export function AddFoodSheet({ open, onClose, date, meal: initialMeal }: { open:
           <>
             {added && (
               <p role="status" className="mb-3 flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm">
-                <Check className="size-4 text-accent" /> Added {added}. Add another or close.
+                <Check className="size-4 text-accent-ink" /> Added {added}. Add another or close.
               </p>
             )}
             <div className="mb-3">
@@ -412,8 +412,8 @@ function MyFoods({ onPick, onCustom, onSearch }: { onPick: (f: Food) => void; on
                 <button type="button" onClick={() => onPick(f)} className="flex w-full items-center gap-3 rounded-lg px-1 py-2.5 text-left hover:bg-card-hover">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-sm font-semibold">
-                      {f.onMyList && <ListPlus className="size-3.5 shrink-0 text-accent" aria-label="On my food list" />}
-                      {f.favorite && <Star className="size-3.5 shrink-0 fill-accent text-accent" aria-label="Favourite" />}
+                      {f.onMyList && <ListPlus className="size-3.5 shrink-0 text-accent-ink" aria-label="On my food list" />}
+                      {f.favorite && <Star className="size-3.5 shrink-0 fill-accent text-accent-ink" aria-label="Favourite" />}
                       <span className="truncate">{f.name}</span>
                     </div>
                     <div className="mt-0.5 text-xs text-text-2">

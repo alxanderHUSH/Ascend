@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { mergeSleep } from '../../lib/progress'
 import { Moon, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button, Card, CardHeader, Field, IconButton, Input, Note, Segmented, Sheet, SourceBadge, Stat, TextArea } from '../../components/ui'
@@ -14,9 +15,14 @@ export function SleepCard({ settings }: { settings: Settings }) {
   const entry = useLiveQuery(() => db.sleep.where('date').equals(today).first(), [today])
   const avg = useLiveQuery(async () => {
     const days = lastNDays(7)
-    const rows = await db.sleep.where('date').between(days[0], days[6], true, true).toArray()
-    if (!rows.length) return null
-    return { hours: rows.reduce((s, r) => s + r.hours, 0) / rows.length, n: rows.length }
+    const [logs, apple] = await Promise.all([
+      db.sleep.where('date').between(days[0], days[6], true, true).toArray(),
+      db.healthDaily.where('date').between(days[0], days[6], true, true).filter((h) => h.metric === 'sleep_hours').toArray(),
+    ])
+    // A manual check-in wins over Apple Health for the same night.
+    const nights = mergeSleep(logs, apple)
+    if (!nights.length) return null
+    return { hours: nights.reduce((s, r) => s + r.hours, 0) / nights.length, n: nights.length }
   }, [])
   const apple = useLiveQuery(() => db.healthDaily.get(`hk_${today}_sleep_hours`), [today])
   const [open, setOpen] = useState(false)
@@ -60,7 +66,7 @@ export function SleepCard({ settings }: { settings: Settings }) {
       )}
       {avg && (
         <p className="mt-3 border-t border-line pt-3 text-xs text-text-2">
-          7-day average <b className="text-text">{formatHours(avg.hours)}</b> across {avg.n} logged night
+          7-day average <b className="text-text">{formatHours(avg.hours)}</b> across {avg.n} night
           {avg.n === 1 ? '' : 's'}
         </p>
       )}

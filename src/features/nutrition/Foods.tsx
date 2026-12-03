@@ -93,7 +93,7 @@ export function FoodsPage() {
         )
       ) : tab === 'list' && listCount === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-6 text-center">
-          <ListPlus className="mx-auto mb-2 size-6 text-accent" />
+          <ListPlus className="mx-auto mb-2 size-6 text-accent-ink" />
           <h2 className="font-display font-bold">My food list is empty</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-text-2">
             Add the foods you want to eat. Ascend never fills this in for you, and the meal planner only uses foods from this list.
@@ -132,7 +132,7 @@ export function FoodsPage() {
                   className="mr-2"
                   onClick={() => save<Food>('foods', { ...f, onMyList: !f.onMyList })}
                 >
-                  <ListPlus className={cx(f.onMyList && 'text-accent')} />
+                  <ListPlus className={cx(f.onMyList && 'text-accent-ink')} />
                 </IconButton>
               </li>
             ))}
@@ -189,7 +189,7 @@ export function FoodDetailSheet({ id, onClose }: { id: string | null; onClose: (
             {food.brand && <span className="text-xs text-text-2">{food.brand}</span>}
             <div className="ml-auto flex items-center">
               <IconButton label={food.favorite ? 'Unfavourite' : 'Favourite'} onClick={() => save<Food>('foods', { ...food, favorite: !food.favorite })}>
-                <Star className={cx(food.favorite && 'fill-accent text-accent')} />
+                <Star className={cx(food.favorite && 'fill-accent text-accent-ink')} />
               </IconButton>
               <IconButton label="Edit food" onClick={() => setEditing(true)}>
                 <Pencil />

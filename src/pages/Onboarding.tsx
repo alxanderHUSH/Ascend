@@ -96,7 +96,7 @@ export function Onboarding({ settings }: { settings: Settings }) {
                       on ? 'border-accent bg-accent-soft text-text' : 'border-line text-text-2 hover:text-text',
                     )}
                   >
-                    {on && <Check className="size-3 text-accent" />}
+                    {on && <Check className="size-3 text-accent-ink" />}
                     {h}
                   </button>
                 )

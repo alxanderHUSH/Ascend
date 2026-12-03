@@ -22,21 +22,30 @@ export function downloadBlob(blob: Blob, filename: string) {
 
 /** Restore a backup. Records are merged by id; the newer `updatedAt` wins. */
 export async function importAll(file: File): Promise<number> {
-  const data = JSON.parse(await file.text())
-  if (data?.format !== FORMAT || typeof data.tables !== 'object') {
+  let data: { format?: string; tables?: Record<string, unknown> }
+  try {
+    data = JSON.parse(await file.text())
+  } catch {
+    throw new Error('This file is not an Ascend backup.')
+  }
+  if (data?.format !== FORMAT || !data.tables || typeof data.tables !== 'object') {
     throw new Error('This file is not an Ascend backup.')
   }
   let count = 0
-  await db.transaction('rw', SYNCED_TABLES.map((t) => db.table(t)), async () => {
+  const now = Date.now()
+  await db.transaction('rw', [...SYNCED_TABLES.map((t) => db.table(t)), db.tombstones], async () => {
     for (const t of SYNCED_TABLES) {
-      const rows = (data.tables[t] ?? []) as { id: string; updatedAt: number }[]
+      const rows = (data.tables![t] ?? []) as { id: string; updatedAt: number }[]
+      if (!Array.isArray(rows)) continue
       for (const row of rows) {
-        if (!row?.id) continue
+        if (!row || typeof row.id !== 'string') continue
         const existing = await db.table(t).get(row.id)
-        if (!existing || (existing.updatedAt ?? 0) <= (row.updatedAt ?? 0)) {
-          await db.table(t).put(row)
-          count++
-        }
+        if (existing && (existing.updatedAt ?? 0) > (row.updatedAt ?? 0)) continue
+        // A record that isn't on this device (e.g. deleted since the backup) is brought back as a
+        // fresh change, so sync uploads it instead of re-applying the old deletion.
+        await db.table(t).put(existing ? row : { ...row, updatedAt: now })
+        await db.tombstones.delete(`${t}:${row.id}`)
+        count++
       }
     }
   })

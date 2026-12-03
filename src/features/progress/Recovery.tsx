@@ -122,7 +122,7 @@ export function RecoveryPage({ settings }: { settings: Settings }) {
             <TrendLine data={view.rhr} name="Resting HR" format={(v) => String(Math.round(v))} height={170} />
           ) : (
             <Note>
-              Comes from your Apple Health Shortcut. <Link to="/profile#apple-health" className="font-semibold text-accent">Set it up</Link>
+              Comes from your Apple Health Shortcut. <Link to="/profile#apple-health" className="font-semibold text-accent-ink">Set it up</Link>
             </Note>
           )}
         </Card>

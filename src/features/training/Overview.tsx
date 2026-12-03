@@ -61,6 +61,7 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <h1 className="sr-only">Training</h1>
       {active && (
         <Link
           to={`/training/workout/${active.id}`}
@@ -74,8 +75,8 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
             <span className="block font-display font-bold">{active.name} in progress</span>
             <span className="text-xs text-text-2">Started {active.startedAt ? formatDistanceToNowStrict(active.startedAt, { addSuffix: true }) : ''}</span>
           </span>
-          <span className="text-sm font-semibold text-accent">Resume</span>
-          <ChevronRight className="size-4 text-accent" />
+          <span className="text-sm font-semibold text-accent-ink">Resume</span>
+          <ChevronRight className="size-4 text-accent-ink" />
         </Link>
       )}
 
@@ -96,7 +97,7 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
                     today ? 'border-accent/60 bg-accent-soft' : 'border-line bg-bg-2 hover:border-accent/50',
                   )}
                 >
-                  <Dumbbell className="size-5 shrink-0 text-accent" />
+                  <Dumbbell className="size-5 shrink-0 text-accent-ink" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{r.name}</span>
                     <span className="block truncate text-xs text-text-2">
@@ -122,7 +123,7 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
           </div>
           {routines && !routines.length && (
             <p className="mt-3 text-xs text-text-2">
-              Tip: <Link to="/training/routines" className="font-semibold text-accent">build a routine</Link> once and start it with one tap next time.
+              Tip: <Link to="/training/routines" className="font-semibold text-accent-ink">build a routine</Link> once and start it with one tap next time.
             </p>
           )}
           {active && <p className="mt-3 text-xs text-text-2">Finish or discard the workout in progress to start another.</p>}
@@ -150,7 +151,7 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
             icon={<Dumbbell />}
             title="Recent sessions"
             action={
-              <Link to="/training/history" className="text-xs font-semibold text-accent">
+              <Link to="/training/history" className="text-xs font-semibold text-accent-ink">
                 All history
               </Link>
             }
@@ -161,7 +162,7 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
                 <li key={w.id}>
                   <Link
                     to={w.kind === 'strength' ? `/training/workout/${w.id}` : `/training/cardio#${w.id}`}
-                    className="flex items-center gap-3 py-2.5 hover:text-accent"
+                    className="flex items-center gap-3 py-2.5 hover:text-accent-ink"
                   >
                     <span className="w-12 shrink-0 text-xs text-text-2">{format(parseDay(w.date), 'MMM d')}</span>
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold">{w.kind === 'cardio' ? w.activity ?? w.name : w.name}</span>
@@ -183,7 +184,7 @@ export function TrainingOverview({ settings }: { settings: Settings }) {
               {recentPrs.map((p) => (
                 <li key={p.workoutId + p.exerciseId + p.kind} className="flex items-center gap-3 py-2.5">
                   <span className="w-12 shrink-0 text-xs text-text-2">{format(parseDay(p.date), 'MMM d')}</span>
-                  <Link to={`/training/exercise/${p.exerciseId}`} className="min-w-0 flex-1 truncate text-sm font-semibold hover:text-accent">
+                  <Link to={`/training/exercise/${p.exerciseId}`} className="min-w-0 flex-1 truncate text-sm font-semibold hover:text-accent-ink">
                     {(ex.byId.get(p.exerciseId) ?? UNKNOWN_EXERCISE(p.exerciseId)).name}
                   </Link>
                   <span className="text-xs font-semibold tabular">

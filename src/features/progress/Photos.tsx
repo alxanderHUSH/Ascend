@@ -63,7 +63,7 @@ export function PhotosPage() {
       />
 
       <div className="mb-4 flex items-start gap-2 rounded-xl border border-line bg-card px-3.5 py-3 text-xs leading-relaxed text-text-2">
-        <Lock className="mt-0.5 size-4 shrink-0 text-accent" />
+        <Lock className="mt-0.5 size-4 shrink-0 text-accent-ink" />
         <p>
           Only you can see these. Ascend never analyses, scores or shares your photos, and location data is removed when
           you add them.{' '}
@@ -81,7 +81,7 @@ export function PhotosPage() {
 
       {photos.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-6 text-center">
-          <Camera className="mx-auto mb-2 size-6 text-accent" />
+          <Camera className="mx-auto mb-2 size-6 text-accent-ink" />
           <h2 className="font-display font-bold">No progress photos yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-text-2">
             Taking one a week in the same spot and light makes comparisons easy. Completely optional.
@@ -258,7 +258,7 @@ function AddPhotosSheet({ files, onClose, onAdded }: { files: File[]; onClose: (
         <Field label="Pose">{() => <Segmented label="Pose" value={pose} onChange={setPose} options={POSES} />}</Field>
         <Field label="Note">{(id) => <Input id={id} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" />}</Field>
         {error && (
-          <p role="alert" className="text-sm text-accent">
+          <p role="alert" className="text-sm text-accent-ink">
             {error}
           </p>
         )}

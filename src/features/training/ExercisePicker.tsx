@@ -107,7 +107,7 @@ export function ExercisePicker({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-sm font-semibold">
                     {e.name}
-                    {favs.has(e.id) && <Star className="size-3 fill-accent text-accent" />}
+                    {favs.has(e.id) && <Star className="size-3 fill-accent text-accent-ink" />}
                   </span>
                   <span className="block truncate text-xs text-text-2">
                     {e.muscles.slice(0, 2).join(', ')} · {e.equipment}

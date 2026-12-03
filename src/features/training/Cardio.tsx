@@ -112,7 +112,7 @@ export function CardioPage({ settings }: { settings: Settings }) {
 
       {all.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-8 text-center">
-          <Footprints className="mx-auto mb-2 size-6 text-accent" />
+          <Footprints className="mx-auto mb-2 size-6 text-accent-ink" />
           <p className="font-display font-bold">No cardio logged yet</p>
           <Note>Log sessions here. The Apple Health Shortcut sends daily totals (steps, energy, exercise minutes), not individual workouts, so log each run or ride here.</Note>
         </div>

@@ -33,7 +33,7 @@ export function RoutinesPage() {
       />
       {routines.length === 0 ? (
         <div className="rounded-xl border border-dashed border-line p-8 text-center">
-          <Dumbbell className="mx-auto mb-2 size-6 text-accent" />
+          <Dumbbell className="mx-auto mb-2 size-6 text-accent-ink" />
           <p className="font-display font-bold">No routines yet</p>
           <Note>Create one for each training day of your split, e.g. Push, Pull, Legs or Upper / Lower.</Note>
         </div>
@@ -45,7 +45,7 @@ export function RoutinesPage() {
               <Card key={r.id} className="flex flex-col">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    {r.focus && <p className="text-xs font-bold uppercase tracking-wider text-accent">{r.focus}</p>}
+                    {r.focus && <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">{r.focus}</p>}
                     <h2 className="font-display text-lg font-bold">{r.name}</h2>
                   </div>
                   <IconButton

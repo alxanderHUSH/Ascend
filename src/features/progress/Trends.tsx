@@ -257,7 +257,7 @@ function Empty({ children, to }: { children: ReactNode; to: string }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <Note>{children}</Note>
-      <Link to={to} className="text-sm font-semibold text-accent">
+      <Link to={to} className="text-sm font-semibold text-accent-ink">
         Go log it →
       </Link>
     </div>

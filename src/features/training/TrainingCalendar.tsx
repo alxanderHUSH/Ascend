@@ -77,7 +77,7 @@ export function TrainingCalendar() {
               }}
               className={cx(
                 'relative flex aspect-square flex-col items-center justify-center rounded-lg text-xs tabular transition-colors',
-                !inMonth && 'opacity-35',
+                !inMonth && !ws.length && 'opacity-35',
                 strength.length ? 'bg-accent font-bold text-on-accent' : cardio.length ? 'bg-accent-soft font-bold text-text' : 'text-text-2',
                 planned.length > 0 && 'border border-dashed border-accent/70',
                 key === today && !strength.length && 'ring-1 ring-text-2',

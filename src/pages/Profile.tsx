@@ -19,7 +19,7 @@ import { AppleHealthPanel } from '../features/health/AppleHealthSetup'
 function Section({ id, icon, title, children }: { id: string; icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <Card as="section" className="scroll-mt-20">
-      <div id={id} className="mb-4 flex items-center gap-2 [&_svg]:size-[18px] [&_svg]:text-accent">
+      <div id={id} className="mb-4 flex items-center gap-2 [&_svg]:size-[18px] [&_svg]:text-accent-ink">
         {icon}
         <h2 className="font-display text-base font-bold">{title}</h2>
       </div>
@@ -118,7 +118,7 @@ function AppearanceSection({ settings }: { settings: Settings }) {
 /* ---------------- Units ---------------- */
 function UnitsSection({ settings }: { settings: Settings }) {
   const u = settings.units
-  const set = (patch: Partial<Settings['units']>) => updateSettings({ units: { ...u, ...patch } })
+  const set = (patch: Partial<Settings['units']>) => updateSettings({ units: patch })
   return (
     <Section id="units" icon={<Ruler />} title="Units">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -175,7 +175,7 @@ function NumberSetting({
 function GoalsSection({ settings }: { settings: Settings }) {
   const g = settings.goals
   const unit = settings.units.volume
-  const set = (patch: Partial<Goals>) => updateSettings({ goals: { ...g, ...patch } })
+  const set = (patch: Partial<Goals>) => updateSettings({ goals: patch })
   const servings = settings.waterServingsMl
   return (
     <Section id="goals" icon={<Target />} title="Goals">
@@ -361,7 +361,7 @@ function NotificationsPanel({ reminders }: { reminders: Reminder[] }) {
   return (
     <div className="rounded-xl border border-line p-3">
       <div className="flex items-center gap-2">
-        <BellRing className="size-4 text-accent" />
+        <BellRing className="size-4 text-accent-ink" />
         <span className="text-sm font-semibold">Phone notifications</span>
         <span className="ml-auto text-xs text-text-2">{on ? 'On for this device' : 'Off'}</span>
       </div>
@@ -465,7 +465,7 @@ function AccountSection() {
           <p className="text-xs text-text-2">
             {syncing ? 'Syncing…' : lastSync ? `Last synced ${format(lastSync, 'MMM d, h:mm a')}` : 'Not synced yet'}
           </p>
-          {syncError && <p className="text-xs text-accent">Sync problem: {syncError}</p>}
+          {syncError && <p className="text-xs text-accent-ink">Sync problem: {syncError}</p>}
           <div className="flex gap-2">
             <Button size="sm" onClick={sync} disabled={syncing}>
               Sync now
@@ -496,7 +496,7 @@ function AccountSection() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          {msg && <p className="text-xs text-accent">{msg}</p>}
+          {msg && <p className="text-xs text-accent-ink">{msg}</p>}
           <Button type="submit" variant="primary" disabled={busy}>
             {mode === 'signin' ? 'Sign in' : 'Create account'}
           </Button>

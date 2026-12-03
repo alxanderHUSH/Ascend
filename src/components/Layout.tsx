@@ -42,7 +42,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 cx(
                   'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors',
-                  isActive ? 'bg-accent-soft text-accent' : 'text-text-2 hover:bg-card hover:text-text',
+                  isActive ? 'bg-accent-soft text-accent-ink' : 'text-text-2 hover:bg-card hover:text-text',
                 )
               }
             >
@@ -57,11 +57,11 @@ export function AppLayout() {
             className={({ isActive }) =>
               cx(
                 'flex h-11 items-center gap-3 rounded-lg border px-3 text-sm font-semibold',
-                isActive ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-card hover:border-accent/60',
+                isActive ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line bg-card hover:border-accent/60',
               )
             }
           >
-            <ClipboardCheck className="size-[18px] text-accent" />
+            <ClipboardCheck className="size-[18px] text-accent-ink" />
             Daily check-in
           </NavLink>
           <p className="flex items-center gap-1.5 px-3 text-[11px] text-text-2">
@@ -111,7 +111,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 cx(
                   'flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
-                  isActive ? 'text-accent' : 'text-text-2',
+                  isActive ? 'text-accent-ink' : 'text-text-2',
                 )
               }
             >

@@ -122,7 +122,7 @@ export function CustomFoodSheet({
       title={existing ? 'Edit food' : 'Custom food'}
       footer={
         <div className="flex flex-col gap-2">
-          {error && <p role="alert" className="text-sm text-accent">{error}</p>}
+          {error && <p role="alert" className="text-sm text-accent-ink">{error}</p>}
           <Button variant="primary" onClick={submit}>
             Save food
           </Button>
