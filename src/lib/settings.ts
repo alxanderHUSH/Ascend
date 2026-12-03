@@ -4,7 +4,6 @@ import { db, save } from './db'
 import type { DashboardCardId, Settings, ThemeChoice, Why } from './types'
 
 export const DASHBOARD_CARDS: { id: DashboardCardId; label: string; description: string }[] = [
-  { id: 'motivation', label: 'Daily focus', description: 'A message drawn from your WHY' },
   { id: 'workout', label: 'Workout', description: "Today's training status" },
   { id: 'nutrition', label: 'Nutrition', description: 'Calories and macros logged today' },
   { id: 'water', label: 'Water', description: 'Hydration progress and quick add' },
@@ -56,14 +55,17 @@ export const EMPTY_WHY: Why = {
 /** Merge stored settings over defaults so newly added fields always exist. */
 function withDefaults(s: Settings | undefined): Settings {
   if (!s) return DEFAULT_SETTINGS
-  const known = new Set(s.dashboard?.map((c) => c.id))
+  const valid = new Set<string>(DASHBOARD_CARDS.map((c) => c.id))
+  // Drop cards that no longer exist (e.g. the removed WHY "Daily focus" card).
+  const saved = (s.dashboard ?? []).filter((c) => valid.has(c.id))
+  const known = new Set(saved.map((c) => c.id))
   return {
     ...DEFAULT_SETTINGS,
     ...s,
     units: { ...DEFAULT_SETTINGS.units, ...s.units },
     goals: { ...DEFAULT_SETTINGS.goals, ...s.goals },
     dashboard: [
-      ...(s.dashboard ?? []),
+      ...saved,
       ...DEFAULT_SETTINGS.dashboard.filter((c) => !known.has(c.id)),
     ],
   }

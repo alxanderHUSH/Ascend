@@ -6,7 +6,6 @@ import {
   ActivityCard,
   ConsistencyCard,
   HealthStatusCard,
-  MotivationCard,
   NutritionCard,
   RemindersCard,
   WorkoutCard,
@@ -18,12 +17,10 @@ import { greeting } from '../lib/dates'
 import { DASHBOARD_CARDS, DEFAULT_SETTINGS, updateSettings } from '../lib/settings'
 import type { DashboardCardId, Settings } from '../lib/types'
 
-const WIDE: DashboardCardId[] = ['motivation']
+const WIDE: DashboardCardId[] = []
 
 function renderCard(id: DashboardCardId, s: Settings): ReactNode {
   switch (id) {
-    case 'motivation':
-      return <MotivationCard />
     case 'workout':
       return <WorkoutCard settings={s} />
     case 'nutrition':

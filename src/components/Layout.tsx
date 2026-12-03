@@ -1,4 +1,4 @@
-import { Cloud, Dumbbell, Home, LineChart, MessageCircle, Salad, Sparkles, UserRound } from 'lucide-react'
+import { Cloud, Dumbbell, Home, LineChart, MessageCircle, Salad, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -53,18 +53,6 @@ export function AppLayout() {
               {label}
             </NavLink>
           ))}
-          <NavLink
-            to="/why"
-            className={({ isActive }) =>
-              cx(
-                'mt-4 flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors',
-                isActive ? 'bg-accent-soft text-accent' : 'text-text-2 hover:bg-card hover:text-text',
-              )
-            }
-          >
-            <Sparkles className="size-[18px]" />
-            My WHY
-          </NavLink>
         </nav>
         <div className="mt-auto flex flex-col gap-2">
           <button
@@ -91,14 +79,6 @@ export function AppLayout() {
               <span className="font-display text-base font-extrabold tracking-tight">Ascend</span>
             </Link>
             <div className="ml-auto flex items-center">
-              <Link
-                to="/why"
-                aria-label="My WHY"
-                title="My WHY"
-                className="inline-flex size-9 items-center justify-center rounded-lg text-text-2 hover:text-text"
-              >
-                <Sparkles className="size-[18px]" />
-              </Link>
               <IconButton label="Open AI Coach" onClick={() => setCoachOpen(true)}>
                 <MessageCircle />
               </IconButton>

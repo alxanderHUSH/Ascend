@@ -18,7 +18,6 @@ import { TrainingOverview } from './features/training/Overview'
 import { RoutineEditor, RoutinesPage } from './features/training/Routines'
 import { TrainingLayout } from './features/training/TrainingLayout'
 import { WorkoutEditor } from './features/training/WorkoutEditor'
-import { WhyPage } from './pages/Why'
 
 export default function App() {
   const settings = useSettings()
@@ -53,7 +52,6 @@ export default function App() {
               </Route>
               <Route path="progress" element={<ProgressPage />} />
               <Route path="profile" element={<ProfilePage settings={settings} />} />
-              <Route path="why" element={<WhyPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

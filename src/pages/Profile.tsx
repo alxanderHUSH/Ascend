@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
-import { Bell, ChevronRight, Cloud, Database, Download, HeartPulse, LayoutGrid, Palette, Plus, Ruler, ShieldCheck, Sparkles, Target, Trash2, Upload, UserRound } from 'lucide-react'
+import { Bell, Cloud, Database, Download, HeartPulse, LayoutGrid, Palette, Plus, Ruler, ShieldCheck, Target, Trash2, Upload, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Button, Card, cx, Field, IconButton, Input, Note, PageHeader, Segmented, Toggle } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { downloadBlob, exportAll, importAll, wipeLocal } from '../lib/backup'
@@ -70,14 +70,6 @@ function ProfileSection({ settings }: { settings: Settings }) {
             />
           )}
         </Field>
-        <Link
-          to="/why"
-          className="flex items-center gap-3 rounded-lg border border-accent/30 bg-accent-soft px-4 py-3 text-sm font-semibold"
-        >
-          <Sparkles className="size-[18px] text-accent" />
-          My WHY: why you started, and what keeps you going
-          <ChevronRight className="ml-auto size-4" />
-        </Link>
       </div>
     </Section>
   )
@@ -252,7 +244,6 @@ const REMINDER_PRESETS: { type: ReminderType; label: string; time: string }[] = 
   { type: 'grocery', label: 'Grocery shopping', time: '10:00' },
   { type: 'sleep', label: 'Start winding down for sleep', time: '22:00' },
   { type: 'review', label: 'Weekly progress review', time: '18:00' },
-  { type: 'motivation', label: 'Remember your WHY', time: '09:00' },
 ]
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 

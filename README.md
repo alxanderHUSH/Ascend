@@ -19,7 +19,7 @@ Built in stages; this README tracks what works today and what is next.
 **Working in Stage 1:** onboarding, Black/Red and Blue/White themes (+ match-device), sidebar (desktop) / bottom nav (mobile),
 customisable dashboard (show/hide/reorder cards), water tracking (quick-add sizes, custom amounts, undo, delete, 7-day trend),
 habits (create/rename/reorder/delete, daily check-off), sleep & recovery check-ins (hours, quality, energy, soreness, notes),
-weekly consistency grid, My WHY (autosaves; feeds the daily focus card), goals and units, reminder schedule,
+weekly consistency grid, goals and units, reminder schedule,
 JSON export/restore, delete-all, optional cloud sign-in + sync.
 
 **Working in Stage 2A:** strength workout logger (sets × reps × weight, previous performance beside every exercise,

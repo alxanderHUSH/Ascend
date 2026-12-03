@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format } from 'date-fns'
-import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, Play, Plus, Salad, Sparkles } from 'lucide-react'
+import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, Play, Plus, Salad } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CardioSheet } from '../training/Cardio'
@@ -8,67 +8,9 @@ import { formatDistance, formatDuration, isDone, startWorkout, useActiveWorkout 
 import { Bar, Button, Card, CardHeader, cx, Note, SourceBadge, Stat } from '../../components/ui'
 import { db } from '../../lib/db'
 import { dayKey, parseDay, weekDays } from '../../lib/dates'
-import { useWhy } from '../../lib/settings'
 import type { Settings } from '../../lib/types'
 
 /* ---------------- Daily focus ---------------- */
-
-const GENERAL = [
-  'Take a moment to check in with yourself today.',
-  'Consistency matters more than perfection.',
-  'Focus on what you can control today.',
-  'A short session still counts. Showing up is the habit.',
-  'Rest is part of the plan, not a break from it.',
-  'One good choice at a time is how the long game is won.',
-]
-
-function hash(s: string) {
-  let h = 0
-  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0
-  return Math.abs(h)
-}
-
-export function MotivationCard() {
-  const why = useWhy()
-  if (!why) return <Card className="min-h-28">{null}</Card>
-
-  const own = [
-    why.whyStarted && { lead: 'Why you started', text: why.whyStarted },
-    why.lowMotivation && { lead: 'Your reminder to yourself', text: why.lowMotivation },
-    why.accomplish && { lead: "What you're working toward", text: why.accomplish },
-    why.motivates && { lead: 'What drives you', text: why.motivates },
-  ].filter(Boolean) as { lead: string; text: string }[]
-
-  const today = dayKey()
-  // Alternate between the user's own words and a general focus line, stable for the whole day.
-  const pool = own.length ? (hash(today) % 3 === 2 ? null : own) : null
-  const pick = pool ? pool[hash(today + 'w') % pool.length] : null
-  const general = GENERAL[hash(today) % GENERAL.length]
-
-  return (
-    <Card className="relative overflow-hidden border-accent/30">
-      <div className="absolute inset-y-0 left-0 w-1 bg-accent" />
-      <div className="flex items-start gap-3 pl-2">
-        <Sparkles className="mt-0.5 size-[18px] shrink-0 text-accent" />
-        <div className="min-w-0 flex-1">
-          {pick ? (
-            <>
-              <p className="text-xs font-bold uppercase tracking-wider text-text-2">{pick.lead}</p>
-              <blockquote className="mt-1 font-display text-lg font-bold leading-snug">“{pick.text}”</blockquote>
-            </>
-          ) : (
-            <p className="font-display text-lg font-bold leading-snug">{general}</p>
-          )}
-          {!own.length && (
-            <Link to="/why" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-accent">
-              Write your WHY so this speaks in your own words <ChevronRight className="size-4" />
-            </Link>
-          )}
-        </div>
-      </div>
-    </Card>
-  )
-}
 
 /* ---------------- Workout ---------------- */
 
