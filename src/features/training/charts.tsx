@@ -131,3 +131,101 @@ export function Bars({
     </div>
   )
 }
+
+export interface Series {
+  key: string
+  name: string
+  /** 'accent' | 'text' | 'muted' map to theme colours so both themes stay legible. */
+  tone: 'accent' | 'text' | 'muted'
+  dashed?: boolean
+}
+
+/** Several series on one axis (e.g. sleep quality, energy and soreness on 1–5). */
+export function MultiLine({
+  data,
+  series,
+  format: fmt,
+  height = 200,
+  name,
+  domain,
+}: {
+  data: ({ date: string } & Record<string, number | string | null>)[]
+  series: Series[]
+  format: (v: number) => string
+  height?: number
+  name: string
+  domain?: [number, number]
+}) {
+  const c = useThemeColors()
+  const color = (t: Series['tone']) => (t === 'accent' ? c.accent : t === 'text' ? c.text : c.text2)
+  return (
+    <div>
+      <div style={{ height }} role="img" aria-label={`${name} chart`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke={c.border} strokeOpacity={0.6} vertical={false} />
+            <XAxis
+              dataKey="date"
+              tickFormatter={(d) => format(parseDay(d), 'MMM d')}
+              tick={{ fill: c.text2, fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+              minTickGap={24}
+            />
+            <YAxis
+              tickFormatter={(v) => fmt(v)}
+              tick={{ fill: c.text2, fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+              width={40}
+              domain={domain ?? ['auto', 'auto']}
+              allowDecimals={false}
+            />
+            <Tooltip
+              cursor={{ stroke: c.text2, strokeDasharray: '3 3' }}
+              content={({ active, payload }) => {
+                const row = active && (payload?.[0]?.payload as Record<string, number | string | null> | undefined)
+                if (!row) return null
+                return (
+                  <TooltipBox title={format(parseDay(String(row.date)), 'EEE, MMM d yyyy')}>
+                    {series.map((s) =>
+                      row[s.key] == null ? null : (
+                        <div key={s.key} className="font-semibold text-text">
+                          {s.name}: {fmt(Number(row[s.key]))}
+                        </div>
+                      ),
+                    )}
+                  </TooltipBox>
+                )
+              }}
+            />
+            {series.map((s) => (
+              <Line
+                key={s.key}
+                type="monotone"
+                dataKey={s.key}
+                name={s.name}
+                stroke={color(s.tone)}
+                strokeWidth={2}
+                strokeDasharray={s.dashed ? '5 4' : undefined}
+                dot={{ r: 3, fill: color(s.tone), stroke: c.card, strokeWidth: 1.5 }}
+                connectNulls
+                isAnimationActive={false}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-text-2">
+        {series.map((s) => (
+          <span key={s.key} className="inline-flex items-center gap-1.5">
+            <svg width="18" height="6" aria-hidden="true">
+              <line x1="1" y1="3" x2="17" y2="3" stroke={color(s.tone)} strokeWidth="2" strokeDasharray={s.dashed ? '4 3' : undefined} />
+            </svg>
+            {s.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}

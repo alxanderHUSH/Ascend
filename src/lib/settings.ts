@@ -13,6 +13,7 @@ export const DASHBOARD_CARDS: { id: DashboardCardId; label: string; description:
   { id: 'consistency', label: 'This week', description: 'Weekly consistency overview' },
   { id: 'reminders', label: 'Reminders', description: 'What is coming up today' },
   { id: 'health', label: 'Apple Health', description: 'Connection status' },
+  { id: 'progress', label: 'Progress', description: 'Latest body check-in and progress photos' },
 ]
 
 export const DEFAULT_SETTINGS: Settings = {

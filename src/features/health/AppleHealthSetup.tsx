@@ -20,6 +20,7 @@ export const SHORTCUT_FIELDS: { key: string; type: 'Text' | 'Number'; what: stri
   { key: 'exercise_min', type: 'Number', what: 'Exercise Minutes total' },
   { key: 'resting_hr', type: 'Number', what: 'Resting Heart Rate' },
   { key: 'hrv_ms', type: 'Number', what: 'Heart Rate Variability average' },
+  { key: 'sleep_hours', type: 'Number', what: 'hours asleep last night (optional)' },
 ]
 
 interface TokenRow {
@@ -187,7 +188,7 @@ export function AppleHealthPanel() {
       </details>
 
       <p className="text-xs leading-relaxed text-text-2">
-        Ascend only stores what your Shortcut sends: daily steps, active energy, exercise minutes, resting heart rate and HRV, each marked
+        Ascend only stores what your Shortcut sends: daily steps, active energy, exercise minutes, resting heart rate, HRV and (if you add it) sleep, each marked
         “Apple Health”. You choose what the Shortcut can read in iPhone Settings → Privacy &amp; Security → Health → Shortcuts.
       </p>
     </div>

@@ -24,6 +24,7 @@ export type DashboardCardId =
   | 'consistency'
   | 'reminders'
   | 'health'
+  | 'progress'
 
 export interface DashboardCardPref {
   id: DashboardCardId
@@ -299,9 +300,47 @@ export interface PlannedMeal extends BaseRecord {
 /** Daily Apple Health aggregates (Stage 3). Written by the Apple Health Shortcut via the ingest_health database function. */
 export interface HealthDaily extends BaseRecord {
   date: string
-  metric: 'steps' | 'distance_km' | 'active_kcal' | 'exercise_min' | 'stand_hours' | 'resting_hr' | 'hrv_ms' | 'resp_rate'
+  metric: 'steps' | 'distance_km' | 'active_kcal' | 'exercise_min' | 'stand_hours' | 'resting_hr' | 'hrv_ms' | 'resp_rate' | 'sleep_hours'
   value: number
   source: 'apple_health'
+}
+
+/* ---------------- Progress (Stage 4) ---------------- */
+
+/** Body measurements are stored in cm and shown in inches when the weight unit is lb. */
+export type MeasurementKey = 'neck' | 'chest' | 'waist' | 'hips' | 'arm' | 'thigh' | 'calf'
+
+/** One optional body check-in per day. Id is `body_<date>` so devices converge on one row. */
+export interface BodyEntry extends BaseRecord {
+  date: string
+  weightKg: number | null
+  bodyFatPct: number | null
+  muscleKg: number | null
+  measurementsCm: Partial<Record<MeasurementKey, number>>
+  notes: string
+}
+
+export type PhotoPose = 'front' | 'side' | 'back' | 'other'
+
+/**
+ * Progress photo metadata (synced). The image itself lives in the local `photoBlobs`
+ * table and, when signed in, in the private `progress-photos` storage bucket.
+ */
+export interface ProgressPhoto extends BaseRecord {
+  date: string
+  pose: PhotoPose
+  note: string
+  width: number
+  height: number
+  /** True once the image is in private cloud storage. */
+  uploaded: boolean
+}
+
+/** Local-only image cache for progress photos. Never synced as a record. */
+export interface PhotoBlob {
+  id: string
+  full?: Blob
+  thumb?: Blob
 }
 
 export interface Tombstone {

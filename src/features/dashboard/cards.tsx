@@ -1,16 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format } from 'date-fns'
-import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, Play, Plus, Salad } from 'lucide-react'
+import { Activity, Bell, CalendarCheck, ChevronRight, Dumbbell, HeartPulse, LineChart, Play, Plus, Salad } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CardioSheet } from '../training/Cardio'
-import { formatDistance, formatDuration, isDone, startWorkout, useActiveWorkout } from '../../lib/training'
+import { formatDistance, formatDuration, isDone, kgToDisplay, startWorkout, useActiveWorkout } from '../../lib/training'
 import { Bar, Button, Card, CardHeader, cx, Note, SourceBadge, Stat } from '../../components/ui'
 import { db } from '../../lib/db'
 import { dayKey, parseDay, weekDays } from '../../lib/dates'
 import type { Settings } from '../../lib/types'
-
-/* ---------------- Daily focus ---------------- */
 
 /* ---------------- Workout ---------------- */
 
@@ -326,3 +324,55 @@ export function RemindersCard({ settings }: { settings: Settings }) {
   )
 }
 
+
+/* ---------------- Progress ---------------- */
+
+export function ProgressCard({ settings }: { settings: Settings }) {
+  const w = settings.units.weight
+  const data = useLiveQuery(async () => {
+    const body = (await db.body.orderBy('date').toArray()).filter((b) => b.weightKg != null)
+    const lastPhoto = await db.photos.orderBy('date').last()
+    const photos = await db.photos.count()
+    return { body, lastPhoto, photos }
+  }, [])
+  if (!data) return <Card className="min-h-40">{null}</Card>
+  const last = data.body[data.body.length - 1]
+  const monthAgo = dayKey(new Date(Date.now() - 30 * 86400000))
+  const base = data.body.find((b) => b.date >= monthAgo && b.id !== last?.id)
+  const change = last && base ? kgToDisplay(last.weightKg!, w) - kgToDisplay(base.weightKg!, w) : null
+
+  return (
+    <Card>
+      <CardHeader
+        icon={<LineChart />}
+        title="Progress"
+        action={
+          <Link to="/progress" className="text-xs font-semibold text-accent">
+            Trends <ChevronRight className="inline size-3.5" />
+          </Link>
+        }
+      />
+      {last || data.photos ? (
+        <div className="flex flex-col gap-3">
+          {last && (
+            <Stat
+              value={kgToDisplay(last.weightKg!, w)}
+              unit={w}
+              label={`Weight on ${format(parseDay(last.date), 'MMM d')}${change != null ? ` · ${change > 0 ? '+' : ''}${Math.round(change * 10) / 10} ${w} over the last month` : ''}`}
+            />
+          )}
+          <p className="text-xs text-text-2">
+            {data.photos ? `${data.photos} progress photo${data.photos === 1 ? '' : 's'} · last on ${format(parseDay(data.lastPhoto!.date), 'MMM d')}` : 'No progress photos yet.'}
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col items-start gap-3">
+          <Note>Body check-ins and progress photos are optional. Your training, sleep and habit trends are on the Progress page.</Note>
+          <Link to="/progress/body" className="text-sm font-semibold text-accent">
+            Log a body check-in →
+          </Link>
+        </div>
+      )}
+    </Card>
+  )
+}

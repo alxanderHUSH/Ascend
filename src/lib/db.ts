@@ -15,6 +15,9 @@ import type {
   Tombstone,
   WaterLog,
   Why,
+  BodyEntry,
+  ProgressPhoto,
+  PhotoBlob,
   Workout,
   Exercise,
   Routine,
@@ -41,6 +44,9 @@ class AscendDB extends Dexie {
   savedMeals!: EntityTable<SavedMeal, 'id'>
   groceryLists!: EntityTable<GroceryList, 'id'>
   mealPlan!: EntityTable<PlannedMeal, 'id'>
+  body!: EntityTable<BodyEntry, 'id'>
+  photos!: EntityTable<ProgressPhoto, 'id'>
+  photoBlobs!: EntityTable<PhotoBlob, 'id'>
   tombstones!: EntityTable<Tombstone, 'key'>
   meta!: EntityTable<SyncMeta, 'key'>
 
@@ -73,6 +79,12 @@ class AscendDB extends Dexie {
       groceryLists: 'id, updatedAt',
       mealPlan: 'id, date, foodId, updatedAt',
     })
+    // Stage 4: body check-ins and progress photos (blobs are a local-only cache).
+    this.version(4).stores({
+      body: 'id, date, updatedAt',
+      photos: 'id, date, updatedAt',
+      photoBlobs: 'id',
+    })
   }
 }
 
@@ -95,6 +107,8 @@ export const SYNCED_TABLES = [
   'savedMeals',
   'groceryLists',
   'mealPlan',
+  'body',
+  'photos',
 ] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 

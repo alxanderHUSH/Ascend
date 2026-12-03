@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cloudConfigured, supabase } from './supabase'
+import { cleanupPhotoBlobs, uploadPendingPhotos } from './photos'
 import { lastSyncAt, syncNow } from './sync'
 
 interface AuthState {
@@ -21,20 +22,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [lastSync, setLastSync] = useState<number | null>(null)
   const [syncError, setSyncError] = useState<string | null>(null)
   const running = useRef(false)
+  const again = useRef(false)
 
-  const sync = useCallback(async () => {
-    if (!supabase || running.current) return
+  const sync = useCallback(async (): Promise<void> => {
+    if (!supabase) return
+    // A sync requested mid-run (e.g. right after adding a photo) runs once more when this one ends.
+    if (running.current) {
+      again.current = true
+      return
+    }
     running.current = true
     setSyncing(true)
     setSyncError(null)
     try {
+      // Photos first, so their "uploaded" flag goes out in the same record sync.
+      const photos = await uploadPendingPhotos().catch(() => ({ uploaded: 0, failed: 1 }))
       await syncNow()
+      await cleanupPhotoBlobs()
       setLastSync(await lastSyncAt())
+      if (photos.failed) setSyncError('Some progress photos could not be backed up yet. They are safe on this device and will retry.')
     } catch (e) {
       setSyncError(e instanceof Error ? e.message : String(e))
     } finally {
       running.current = false
       setSyncing(false)
+    }
+    if (again.current) {
+      again.current = false
+      await sync()
     }
   }, [])
 

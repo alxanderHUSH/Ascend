@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { Button, Card, cx, Field, IconButton, Input, Note, PageHeader, Segmented, Toggle } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { downloadBlob, exportAll, importAll, wipeLocal } from '../lib/backup'
+import { deleteAllCloudPhotos } from '../lib/photos'
 import { uid } from '../lib/db'
 import { dayKey } from '../lib/dates'
 import { updateSettings } from '../lib/settings'
@@ -464,9 +465,14 @@ function DataSection() {
               size="sm"
               variant="danger"
               onClick={async () => {
-                if (prompt('Type DELETE to erase all of your cloud data.') !== 'DELETE') return
+                if (prompt('Type DELETE to erase all of your cloud data, including backed-up photos.') !== 'DELETE') return
+                try {
+                  await deleteAllCloudPhotos()
+                } catch (e) {
+                  return setMsg(`Could not delete cloud photos: ${e instanceof Error ? e.message : String(e)}`)
+                }
                 const { error } = await supabase!.rpc('delete_my_data')
-                setMsg(error ? error.message : 'Cloud data deleted.')
+                setMsg(error ? error.message : 'Cloud data and photos deleted.')
               }}
             >
               <Trash2 /> Delete cloud data
@@ -503,8 +509,9 @@ function PrivacySection() {
           row-level security means only your account can read them.
         </li>
         <li>
-          <b className="text-text">Photos stay private.</b> Progress photos (coming in Stage 4) go to a private storage
-          bucket only your account can open. They are never analysed or shared.
+          <b className="text-text">Photos stay private.</b> Progress photos are re-saved on your device (which strips
+          location data) and kept there. When you're signed in they're also backed up to a private storage bucket that
+          only your account can open. They are never analysed or shared.
         </li>
         <li>
           <b className="text-text">No ads, no trackers, no selling.</b> Fonts and code are bundled with the app; it

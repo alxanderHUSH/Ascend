@@ -3,7 +3,7 @@ import { db, SYNCED_TABLES } from './db'
 const FORMAT = 'ascend-backup'
 const VERSION = 1
 
-/** Full JSON export of every user table. Photos (Stage 4) are exported separately. */
+/** Full JSON export of every user table. Photo images are not included (save them from the Photos page); their dates, poses and notes are. */
 export async function exportAll(): Promise<Blob> {
   const tables: Record<string, unknown[]> = {}
   for (const t of SYNCED_TABLES) tables[t] = await db.table(t).toArray()

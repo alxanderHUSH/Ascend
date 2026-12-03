@@ -11,7 +11,7 @@ Built in stages; this README tracks what works today and what is next.
 | 2A | Training: workout logger, routines, exercise library, PRs, strength charts, cardio, calendar | **Done** |
 | 2B | Nutrition: food database search, gram calculator, food log, saved foods/meals, my food list, grocery list, meal planning | Done |
 | 3 | Apple Health via an iPhone Shortcut (daily steps, active energy, exercise minutes, resting HR, HRV) | Done |
-| 4 | Progress, photos, body composition, recovery, habit calendar | Planned |
+| 4 | Progress, photos, body composition, recovery, habit calendar | Done |
 | 5 | AI Coach, check-ins, notifications | Planned |
 | 6 | Weekly/monthly reports, Apple Watch companion | Planned |
 | 7 | Full testing & refinement | Planned |
@@ -34,7 +34,15 @@ yesterday's meal, saved meals, custom foods (per serving or per 100 g), "My food
 ingredient lists shown for packaged foods, weekly meal planner (only from your food list) → grocery list by aisle with check-off and reusable lists,
 daily totals against your optional targets and weekly averages.
 
-**Honestly not working yet:** Apple Health (Stage 3), AI Coach replies (Stage 5), notification delivery (Stage 5).
+**Working in Stage 4:** Progress section with Trends (workout frequency, strength, cardio distance, sleep, nutrition
+and hydration consistency, body weight / body-fat; 7D–All), optional body check-ins (weight, body-fat and muscle
+estimates, seven tape measurements, notes; one per day, edit/delete), private progress photos (organised by week,
+pose filter, side-by-side compare, edit date/pose/note, save to device, delete; never analysed), Recovery (sleep
+check-ins for any morning, sleep/feel/resting HR/HRV charts, sleep vs training comparison once there's enough data),
+Habits (weekly grid with back-fill, monthly calendar, streaks, 30-day consistency, milestone celebrations), and a
+Progress dashboard card. Optional sleep total from the Apple Health Shortcut.
+
+**Honestly not working yet:** AI Coach replies (Stage 5), notification delivery (Stage 5).
 
 ## Architecture
 
@@ -97,7 +105,8 @@ Note: data in a home-screen app lives on that phone. Turn on cloud sync (below) 
 The deployed app is already pointed at the project's Supabase instance (`.env.production`; the publishable key is public by design).
 One-time steps in the Supabase dashboard:
 
-1. **SQL Editor → New query →** paste all of `supabase/migrations/0001_init.sql` → **Run**.
+1. **SQL Editor → New query →** paste all of `supabase/migrations/0001_init.sql` → **Run**. This also creates the
+   private `progress-photos` storage bucket and its owner-only policies.
 2. **Authentication → URL Configuration:** set **Site URL** to the Vercel URL and add it under **Redirect URLs**,
    so confirmation emails link back to the live app.
 3. Sign up in the app under **Profile → Account & sync**, confirm the email, sign in.
@@ -129,14 +138,26 @@ Shortcut instead:
 5. A Personal Automation runs the Shortcut a few times a day. Health data is unreadable while the iPhone is locked,
    so a run that happens while locked is simply skipped.
 
+**Sleep (optional, Stage 4):** run `supabase/migrations/0003_health_sleep.sql`, then add a `sleep_hours` Number
+field to the Shortcut's JSON body. It's stored as `hk_<day>_sleep_hours`, dated the morning you woke up. A manual
+sleep check-in for the same morning always wins, and a new check-in is pre-filled from it.
+
 A native HealthKit app (Capacitor + Xcode) remains possible later for workouts and sleep stages.
+
+## Progress photos
+
+Images are re-encoded on the device (max 1600 px JPEG + 480 px thumbnail), which also strips EXIF/GPS metadata. They
+live in a local IndexedDB table (`photoBlobs`, never synced as records). When signed in, each sync first uploads
+pending photos to the private `progress-photos` bucket at `<user id>/<photo id>.jpg` (storage policies allow only the
+owner), then syncs the small metadata record. Other devices download and cache images on view. Deleting a photo
+removes the cloud files too (retried on the next sync if offline); **Delete cloud data** also empties the user's folder.
 
 ## Project layout
 
 ```
 src/lib/          db (Dexie schema), settings, sync, auth, backup, dates, units
 src/components/   Layout (sidebar / bottom nav), CoachSheet, ui primitives
-src/features/     water, sleep, habits, dashboard cards
+src/features/     water, sleep, habits, dashboard cards, training, nutrition, health, progress
 src/pages/        Dashboard, Profile, Why, Onboarding, Upcoming (stage placeholders)
 supabase/         SQL migration
 ```

@@ -5,7 +5,12 @@ import { useApplyTheme, useSettings } from './lib/settings'
 import { Dashboard } from './pages/Dashboard'
 import { Onboarding } from './pages/Onboarding'
 import { ProfilePage } from './pages/Profile'
-import { ProgressPage } from './pages/Upcoming'
+import { BodyPage } from './features/progress/Body'
+import { HabitsPage } from './features/progress/Habits'
+import { PhotosPage } from './features/progress/Photos'
+import { ProgressLayout } from './features/progress/ProgressLayout'
+import { RecoveryPage } from './features/progress/Recovery'
+import { TrendsPage } from './features/progress/Trends'
 import { FoodLogPage } from './features/nutrition/FoodLog'
 import { FoodsPage } from './features/nutrition/Foods'
 import { GroceryPage } from './features/nutrition/Grocery'
@@ -50,7 +55,13 @@ export default function App() {
                 <Route path="plan" element={<MealPlanPage />} />
                 <Route path="grocery" element={<GroceryPage />} />
               </Route>
-              <Route path="progress" element={<ProgressPage />} />
+              <Route path="progress" element={<ProgressLayout />}>
+                <Route index element={<TrendsPage settings={settings} />} />
+                <Route path="body" element={<BodyPage settings={settings} />} />
+                <Route path="photos" element={<PhotosPage />} />
+                <Route path="recovery" element={<RecoveryPage settings={settings} />} />
+                <Route path="habits" element={<HabitsPage />} />
+              </Route>
               <Route path="profile" element={<ProfilePage settings={settings} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

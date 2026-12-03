@@ -18,6 +18,7 @@ export function SleepCard({ settings }: { settings: Settings }) {
     if (!rows.length) return null
     return { hours: rows.reduce((s, r) => s + r.hours, 0) / rows.length, n: rows.length }
   }, [])
+  const apple = useLiveQuery(() => db.healthDaily.get(`hk_${today}_sleep_hours`), [today])
   const [open, setOpen] = useState(false)
 
   return (
@@ -45,9 +46,15 @@ export function SleepCard({ settings }: { settings: Settings }) {
         </div>
       ) : (
         <div className="flex flex-col items-start gap-3">
-          <Note>How did you sleep? A 10-second check-in helps spot recovery trends over time.</Note>
+          {apple && (
+            <div className="flex w-full items-end justify-between gap-3">
+              <Stat value={formatHours(Math.round(apple.value * 4) / 4)} label={`Last night · goal ${settings.goals.sleepHours}h`} />
+              <SourceBadge source="apple_health" />
+            </div>
+          )}
+          <Note>{apple ? 'Add how you feel (quality, energy, soreness) to round out the check-in.' : 'How did you sleep? A 10-second check-in helps spot recovery trends over time.'}</Note>
           <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
-            <Plus /> Log last night
+            <Plus /> {apple ? 'Check in' : 'Log last night'}
           </Button>
         </div>
       )}
@@ -79,12 +86,16 @@ export function SleepSheet({
   onClose,
   existing,
   date,
+  onDateChange,
 }: {
   open: boolean
   onClose: () => void
   existing?: SleepLog
   date: string
+  /** When given, the sheet shows a date field so past nights can be logged. */
+  onDateChange?: (d: string) => void
 }) {
+  const apple = useLiveQuery(() => db.healthDaily.get(`hk_${date}_sleep_hours`), [date])
   const [hours, setHours] = useState('')
   const [quality, setQuality] = useState<number | null>(null)
   const [energy, setEnergy] = useState<number | null>(null)
@@ -93,12 +104,12 @@ export function SleepSheet({
 
   useEffect(() => {
     if (!open) return
-    setHours(existing ? String(existing.hours) : '')
+    setHours(existing ? String(existing.hours) : apple ? String(Math.round(apple.value * 4) / 4) : '')
     setQuality(existing?.quality ?? null)
     setEnergy(existing?.energy ?? null)
     setSoreness(existing?.soreness ?? null)
     setNotes(existing?.notes ?? '')
-  }, [open, existing])
+  }, [open, existing, apple])
 
   const h = parseFloat(hours)
   const valid = h > 0 && h <= 24
@@ -144,7 +155,12 @@ export function SleepSheet({
       }
     >
       <div className="flex flex-col gap-4">
-        <Field label="Hours slept" hint="e.g. 7.5 for seven and a half hours">
+        {onDateChange && (
+          <Field label="Morning of" hint="The date you woke up">
+            {(id) => <Input id={id} type="date" value={date} max={dayKey()} onChange={(e) => e.target.value && onDateChange(e.target.value)} />}
+          </Field>
+        )}
+        <Field label="Hours slept" hint={apple && !existing ? `Filled in from Apple Health (${formatHours(Math.round(apple.value * 4) / 4)}). Change it if you like.` : 'e.g. 7.5 for seven and a half hours'}>
           {(id) => (
             <Input
               id={id}

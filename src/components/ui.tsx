@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { useEffect, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import type { DataSource } from '../lib/types'
 
@@ -214,7 +215,9 @@ export function Sheet({
     }
   }, [open, onClose])
   if (!open) return null
-  return (
+  // Portalled to <body> so a parent with a transform/animation (e.g. an animating card) can't trap
+  // the fixed overlay underneath the sticky header.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-[var(--overlay)]" onClick={onClose} />
       <div
@@ -232,7 +235,8 @@ export function Sheet({
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && <div className="pb-safe border-t border-line px-5 py-3">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

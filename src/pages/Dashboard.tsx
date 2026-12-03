@@ -7,6 +7,7 @@ import {
   ConsistencyCard,
   HealthStatusCard,
   NutritionCard,
+  ProgressCard,
   RemindersCard,
   WorkoutCard,
 } from '../features/dashboard/cards'
@@ -39,6 +40,8 @@ function renderCard(id: DashboardCardId, s: Settings): ReactNode {
       return <RemindersCard settings={s} />
     case 'health':
       return <HealthStatusCard />
+    case 'progress':
+      return <ProgressCard settings={s} />
   }
 }
 

@@ -10,13 +10,14 @@ import { TrendLine, type Point } from './charts'
 type Metric = 'e1rm' | 'top' | 'volume'
 
 /** Strength over time for one exercise. Without `exerciseId`, lets you pick from exercises you've logged. */
-export function StrengthProgress({ exerciseId }: { exerciseId?: string }) {
+export function StrengthProgress({ exerciseId, range: fixedRange }: { exerciseId?: string; range?: RangeKey }) {
   const settings = useSettings()
   const ex = useExercises()
   const history = useLiveQuery(strengthHistory, [])
   const [picked, setPicked] = useState<string | null>(null)
   const [metric, setMetric] = useState<Metric>('e1rm')
-  const [range, setRange] = useState<RangeKey>('90d')
+  const [ownRange, setRange] = useState<RangeKey>('90d')
+  const range = fixedRange ?? ownRange
 
   // Exercises with history, most frequently logged first.
   const logged = useMemo(() => {
@@ -94,7 +95,7 @@ export function StrengthProgress({ exerciseId }: { exerciseId?: string }) {
                 { value: 'volume', label: 'Volume' },
               ]}
             />
-            <Segmented label="Time range" value={range} onChange={setRange} options={RANGES} />
+            {!fixedRange && <Segmented label="Time range" value={range} onChange={setRange} options={RANGES} />}
           </div>
           {points.length ? (
             <>
