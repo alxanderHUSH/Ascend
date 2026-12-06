@@ -67,7 +67,7 @@ export function Onboarding({ settings }: { settings: Settings }) {
                 label="Theme"
                 value={theme}
                 options={[
-                  { value: 'redblack', label: 'Black / Red' },
+                  { value: 'midnight', label: 'Midnight / Blue' },
                   { value: 'bluewhite', label: 'Blue / White' },
                 ]}
                 onChange={(t) => {

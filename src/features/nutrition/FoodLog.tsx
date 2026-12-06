@@ -77,7 +77,7 @@ export function FoodLogPage({ settings }: { settings: Settings }) {
   )
 }
 
-function defaultMeal(): Meal {
+export function defaultMeal(): Meal {
   const h = new Date().getHours()
   return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack'
 }

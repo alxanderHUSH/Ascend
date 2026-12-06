@@ -3,42 +3,58 @@
 @import '@fontsource-variable/manrope';
 
 /* ---------- Theme tokens ---------- */
+/* Midnight: near-black with a soft glowing blue. */
 :root,
-[data-theme='redblack'] {
-  --bg: #111111;
-  --bg-2: #181818;
-  --card: #202020;
-  --card-hover: #262626;
-  --accent: #d32f2f; /* fills behind white text: 5:1 contrast */
-  --accent-ink: #ff6659; /* red text on dark surfaces: 5:1+ contrast */
-  --accent-2: #b71c1c; /* pressed / hover fill */
-  --accent-soft: rgba(229, 57, 53, 0.14);
-  --on-accent: #ffffff;
-  --text: #ffffff;
-  --text-2: #aaaaaa;
-  --border: #333333;
-  --track: #2e2e2e;
-  --good: #4caf7d;
-  --overlay: rgba(0, 0, 0, 0.6);
+[data-theme='midnight'] {
+  --bg: #050607;
+  --bg-2: #0b0d11;
+  --card: #0f1217;
+  --card-top: #141921;
+  --card-hover: #161b23;
+  --accent: #4da3ff;
+  --accent-ink: #6aaeff;
+  --accent-2: #75b7ff;
+  --accent-soft: rgba(77, 163, 255, 0.13);
+  --on-accent: #03111f;
+  --text: #f5f7fa;
+  --text-2: #98a2ae;
+  --border: rgba(255, 255, 255, 0.075);
+  --track: #1a1f27;
+  --good: #4ade80;
+  --overlay: rgba(0, 0, 0, 0.66);
+  --ring-1: #4da3ff;
+  --ring-2: #2ee6d6;
+  --ring-3: #9a8cff;
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  --glow: 0 0 0 1px rgba(77, 163, 255, 0.28), 0 10px 36px -10px rgba(77, 163, 255, 0.55);
+  --hero: radial-gradient(130% 90% at 100% 0%, rgba(77, 163, 255, 0.24), transparent 58%),
+    radial-gradient(90% 70% at 0% 100%, rgba(46, 230, 214, 0.07), transparent 60%);
   color-scheme: dark;
 }
 
 [data-theme='bluewhite'] {
-  --bg: #ffffff;
-  --bg-2: #f5f8fc;
-  --card: #eaf1fa;
-  --card-hover: #e1eaf6;
+  --bg: #f5f7fb;
+  --bg-2: #eceff5;
+  --card: #ffffff;
+  --card-top: #ffffff;
+  --card-hover: #f7f9fc;
   --accent: #2563eb;
   --accent-ink: #1d4ed8;
   --accent-2: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.1);
   --on-accent: #ffffff;
-  --text: #172b4d;
-  --text-2: #526174;
-  --border: #dce4ef;
-  --track: #d5e0ee;
-  --good: #1f8a5b;
-  --overlay: rgba(23, 43, 77, 0.35);
+  --text: #111827;
+  --text-2: #5b6676;
+  --border: #e3e8ef;
+  --track: #e4e9f1;
+  --good: #15803d;
+  --overlay: rgba(17, 24, 39, 0.35);
+  --ring-1: #2563eb;
+  --ring-2: #0891b2;
+  --ring-3: #7c3aed;
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px -16px rgba(16, 24, 40, 0.18);
+  --glow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 10px 28px -10px rgba(37, 99, 235, 0.45);
+  --hero: radial-gradient(130% 90% at 100% 0%, rgba(37, 99, 235, 0.12), transparent 60%);
   color-scheme: light;
 }
 
@@ -47,6 +63,10 @@
   --color-bg-2: var(--bg-2);
   --color-card: var(--card);
   --color-card-hover: var(--card-hover);
+  --color-card-top: var(--card-top);
+  --color-ring-1: var(--ring-1);
+  --color-ring-2: var(--ring-2);
+  --color-ring-3: var(--ring-3);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-2: var(--accent-2);
@@ -134,6 +154,35 @@ input[type='number']::-webkit-inner-spin-button {
   opacity: 0.4;
 }
 
+/* ---------- Surfaces ---------- */
+.surface {
+  background: linear-gradient(180deg, var(--card-top), var(--card));
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+}
+.surface-hero {
+  background: var(--hero), linear-gradient(180deg, var(--card-top), var(--card));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: var(--card-shadow);
+}
+.glow {
+  box-shadow: var(--glow);
+}
+[data-theme='midnight'] .ring-arc,
+:root:not([data-theme]) .ring-arc {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+[data-theme='midnight'] .bar-fill {
+  box-shadow: 0 0 12px -1px var(--accent);
+}
+.label-caps {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -146,6 +195,9 @@ input[type='number']::-webkit-inner-spin-button {
     --bg: #ffffff;
     --bg-2: #ffffff;
     --card: #ffffff;
+    --card-top: #ffffff;
+    --hero: none;
+    --card-shadow: none;
     --text: #111111;
     --text-2: #555555;
     --border: #d4d4d4;

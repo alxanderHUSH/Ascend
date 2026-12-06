@@ -9,8 +9,8 @@ import {
   NutritionCard,
   ProgressCard,
   RemindersCard,
-  WorkoutCard,
 } from '../features/dashboard/cards'
+import { LiveStats, RingsCard, WorkoutHero } from '../features/dashboard/home'
 import { TodayCard } from '../features/checkin/TodayCard'
 import { HabitsCard } from '../features/habits/HabitsCard'
 import { SleepCard } from '../features/sleep/SleepCard'
@@ -19,12 +19,16 @@ import { greeting } from '../lib/dates'
 import { DASHBOARD_CARDS, DEFAULT_SETTINGS, updateSettings } from '../lib/settings'
 import type { DashboardCardId, Settings } from '../lib/types'
 
-const WIDE: DashboardCardId[] = []
+const WIDE: DashboardCardId[] = ['stats']
 
 function renderCard(id: DashboardCardId, s: Settings): ReactNode {
   switch (id) {
     case 'workout':
-      return <WorkoutCard settings={s} />
+      return <WorkoutHero settings={s} />
+    case 'rings':
+      return <RingsCard settings={s} />
+    case 'stats':
+      return <LiveStats />
     case 'nutrition':
       return <NutritionCard settings={s} />
     case 'water':
@@ -55,21 +59,21 @@ export function Dashboard({ settings }: { settings: Settings }) {
 
   return (
     <>
-      <header className="mb-6 flex items-end gap-3">
+      <header className="mb-5 flex items-end gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent-ink">{format(now, 'EEEE, MMMM d')}</p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <p className="text-[13px] font-medium text-text-2">{format(now, 'EEEE, MMM d')}</p>
+          <h1 className="mt-0.5 font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-3xl">
             {greeting(now)}
             {settings.name ? `, ${settings.name}` : ''}
           </h1>
         </div>
-        <IconButton label="Customize dashboard" className="ml-auto" onClick={() => setCustomize(true)}>
+        <IconButton label="Customize dashboard" className="surface ml-auto" onClick={() => setCustomize(true)}>
           <SlidersHorizontal />
         </IconButton>
       </header>
 
       {visible.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-line p-8 text-center">
+        <div className="rounded-[22px] border border-dashed border-line p-8 text-center">
           <p className="text-sm text-text-2">All dashboard cards are hidden.</p>
           <Button className="mt-3" onClick={() => setCustomize(true)}>
             Choose cards

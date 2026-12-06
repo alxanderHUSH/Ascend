@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, ClipboardCheck, Droplets, Dumbbell, Footprin
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, Card, CardHeader, IconButton, Note, Segmented } from '../../components/ui'
-import { parseDay } from '../../lib/dates'
+import { dayKey, parseDay } from '../../lib/dates'
 import { highlights, isEmpty, periodOf, shiftPeriod, summarize, type Period, type ReportKind, type Summary } from '../../lib/reports'
 import { formatDistance, kgToDisplay, UNKNOWN_EXERCISE, useExercises } from '../../lib/training'
 import type { Settings } from '../../lib/types'
@@ -29,7 +29,7 @@ function usePeriod() {
 export function ReportsPage({ settings }: { settings: Settings }) {
   const { period, go, setKind } = usePeriod()
   const prevPeriod = shiftPeriod(period, -1)
-  const isCurrent = period.elapsed < period.days
+  const isCurrent = period.end >= dayKey() // includes the last day of the period, which isn't over yet
   const data = useLiveQuery(
     async () => ({ cur: await summarize(period, settings), prev: await summarize(prevPeriod, settings) }),
     [period.start, period.kind, settings.goals, settings.units],

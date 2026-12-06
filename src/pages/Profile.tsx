@@ -79,8 +79,8 @@ function ProfileSection({ settings }: { settings: Settings }) {
 
 /* ---------------- Appearance ---------------- */
 const THEMES: { value: ThemeChoice; label: string; swatch: [string, string, string] }[] = [
-  { value: 'redblack', label: 'Black / Red', swatch: ['#111111', '#202020', '#E53935'] },
-  { value: 'bluewhite', label: 'Blue / White', swatch: ['#FFFFFF', '#EAF1FA', '#2563EB'] },
+  { value: 'midnight', label: 'Midnight / Blue', swatch: ['#050607', '#141921', '#4DA3FF'] },
+  { value: 'bluewhite', label: 'Blue / White', swatch: ['#F5F7FB', '#FFFFFF', '#2563EB'] },
   { value: 'system', label: 'Match device', swatch: ['#111111', '#FFFFFF', '#888888'] },
 ]
 function AppearanceSection({ settings }: { settings: Settings }) {
@@ -109,7 +109,7 @@ function AppearanceSection({ settings }: { settings: Settings }) {
         ))}
       </div>
       <p className="mt-3 text-xs text-text-2">
-        Black / Red is the dark mode, Blue / White the light mode. “Match device” follows your phone or computer.
+        Midnight / Blue is the dark mode, Blue / White the light mode. “Match device” follows your phone or computer.
       </p>
     </Section>
   )
@@ -183,6 +183,7 @@ function GoalsSection({ settings }: { settings: Settings }) {
         <NumberSetting label={`Water per day (${unit})`} value={mlToDisplay(g.waterMl, unit)} onCommit={(v) => v && set({ waterMl: Math.round(displayToMl(v, unit)) })} />
         <NumberSetting label="Sleep (hours)" step="0.5" value={g.sleepHours} onCommit={(v) => v && set({ sleepHours: v })} />
         <NumberSetting label="Workouts per week" value={g.workoutsPerWeek} onCommit={(v) => v != null && set({ workoutsPerWeek: Math.round(v) })} />
+        <NumberSetting label="Exercise min per day" value={g.exerciseMin} onCommit={(v) => v && set({ exerciseMin: Math.round(v) })} />
         <NumberSetting label="Daily steps" value={g.steps} placeholder="Optional" onCommit={(v) => set({ steps: v })} />
       </div>
       <h3 className="mb-1 mt-5 text-sm font-bold">Nutrition targets (optional)</h3>

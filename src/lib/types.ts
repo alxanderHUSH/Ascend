@@ -8,7 +8,8 @@ export interface BaseRecord {
 /** Where a reading came from. Shown in the UI so manual vs. Apple Health data is always distinguishable. */
 export type DataSource = 'manual' | 'apple_health'
 
-export type ThemeChoice = 'redblack' | 'bluewhite' | 'system'
+/** `redblack` is the retired red theme; saved values are read as `midnight`. */
+export type ThemeChoice = 'midnight' | 'bluewhite' | 'system'
 export type WeightUnit = 'lb' | 'kg'
 export type DistanceUnit = 'mi' | 'km'
 export type VolumeUnit = 'oz' | 'ml'
@@ -26,6 +27,8 @@ export type DashboardCardId =
   | 'health'
   | 'progress'
   | 'today'
+  | 'rings'
+  | 'stats'
 
 export interface DashboardCardPref {
   id: DashboardCardId
@@ -53,6 +56,8 @@ export interface Reminder {
 
 export interface Goals {
   waterMl: number
+  /** Daily exercise minutes for the Activity ring (Apple Fitness default is 30). */
+  exerciseMin: number
   sleepHours: number
   workoutsPerWeek: number
   steps: number | null
@@ -75,6 +80,8 @@ export interface Settings extends BaseRecord {
   reminders: Reminder[]
   favoriteExercises: string[]
   cardioActivities: string[] // user-added custom cardio types
+  /** Dashboard layout version; 2 = redesigned Home (hero workout, rings and stats first). */
+  layoutVersion?: number
 }
 
 export interface Why extends BaseRecord {

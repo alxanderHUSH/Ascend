@@ -10,13 +10,16 @@ export function Card({
   children,
   className,
   as: Tag = 'section',
+  hero = false,
 }: {
   children: ReactNode
   className?: string
   as?: 'section' | 'div'
+  /** Featured card with a soft accent glow (e.g. today's workout). */
+  hero?: boolean
 }) {
   return (
-    <Tag className={cx('rounded-xl border border-line bg-card p-4 sm:p-5 animate-rise', className)}>{children}</Tag>
+    <Tag className={cx('rounded-[22px] p-4 sm:p-5 animate-rise', hero ? 'surface-hero' : 'surface', className)}>{children}</Tag>
   )
 }
 
@@ -32,8 +35,10 @@ export function CardHeader({
   meta?: ReactNode
 }) {
   return (
-    <div className="mb-3 flex items-center gap-2">
-      {icon && <span className="text-accent-ink [&_svg]:size-[18px]">{icon}</span>}
+    <div className="mb-3.5 flex items-center gap-2.5">
+      {icon && (
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-accent-ink [&_svg]:size-4">{icon}</span>
+      )}
       <h2 className="font-display text-[15px] font-bold tracking-tight">{title}</h2>
       {meta && <span className="text-xs text-text-2">{meta}</span>}
       <div className="ml-auto flex items-center gap-1">{action}</div>
@@ -54,12 +59,12 @@ export function Button({
       type="button"
       {...props}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors disabled:opacity-40 disabled:pointer-events-none [&_svg]:size-4',
-        size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
-        variant === 'primary' && 'bg-accent text-on-accent hover:bg-accent-2',
-        variant === 'secondary' && 'border border-line bg-bg-2 text-text hover:border-accent/60',
+        'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-[background-color,border-color,color,box-shadow,transform] active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none [&_svg]:size-4',
+        size === 'sm' ? 'h-8 px-3.5 text-xs' : 'h-11 px-5 text-sm',
+        variant === 'primary' && 'glow bg-accent text-on-accent hover:bg-accent-2',
+        variant === 'secondary' && 'border border-line bg-card-top text-text hover:border-accent/50',
         variant === 'ghost' && 'text-text-2 hover:text-text hover:bg-bg-2',
-        variant === 'danger' && 'border border-accent/50 text-accent-ink hover:bg-accent-soft',
+        variant === 'danger' && 'border border-red-500/40 text-red-600 hover:bg-red-500/10 [[data-theme=midnight]_&]:text-red-400',
         className,
       )}
     />
@@ -79,7 +84,7 @@ export function IconButton({
       title={label}
       {...props}
       className={cx(
-        'inline-flex size-9 items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-bg-2 hover:text-text disabled:pointer-events-none disabled:opacity-30 [&_svg]:size-[18px]',
+        'inline-flex size-9 items-center justify-center rounded-full text-text-2 transition-colors hover:bg-bg-2 hover:text-text disabled:pointer-events-none disabled:opacity-30 [&_svg]:size-[18px]',
         className,
       )}
     >
@@ -101,7 +106,7 @@ export function Field({
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wide text-text-2">
+      <label htmlFor={id} className="label-caps">
         {label}
       </label>
       {children(id)}
@@ -115,7 +120,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
     <input
       {...props}
       className={cx(
-        'h-10 w-full rounded-lg border border-line bg-bg-2 px-3 text-sm text-text placeholder:text-text-2/60 focus:border-accent focus:outline-none',
+        'h-11 w-full rounded-xl border border-line bg-bg-2 px-3.5 text-sm text-text placeholder:text-text-2/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25',
         className,
       )}
     />
@@ -127,7 +132,7 @@ export function TextArea({ className, ...props }: React.TextareaHTMLAttributes<H
     <textarea
       {...props}
       className={cx(
-        'min-h-24 w-full rounded-lg border border-line bg-bg-2 px-3 py-2 text-sm leading-relaxed text-text placeholder:text-text-2/60 focus:border-accent focus:outline-none',
+        'min-h-24 w-full rounded-xl border border-line bg-bg-2 px-3.5 py-2.5 text-sm leading-relaxed text-text placeholder:text-text-2/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25',
         className,
       )}
     />
@@ -146,7 +151,7 @@ export function Segmented<T extends string | number>({
   label: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-lg border border-line bg-bg-2 p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex rounded-full border border-line bg-bg-2 p-1">
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -155,8 +160,8 @@ export function Segmented<T extends string | number>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'h-8 flex-1 rounded-md px-2 text-xs font-semibold transition-colors',
-            value === o.value ? 'bg-accent text-on-accent' : 'text-text-2 hover:text-text',
+            'h-8 flex-1 rounded-full px-2.5 text-xs font-semibold transition-colors',
+            value === o.value ? 'bg-accent text-on-accent shadow-[0_0_18px_-4px_var(--accent)]' : 'text-text-2 hover:text-text',
           )}
         >
           {o.label}
@@ -224,9 +229,10 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-sheet relative flex max-h-[90dvh] w-full flex-col rounded-t-2xl border border-line bg-bg-2 sm:max-w-lg sm:rounded-2xl"
+        className="animate-sheet relative flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border border-line bg-bg-2 shadow-2xl sm:max-w-lg sm:rounded-[28px]"
       >
-        <div className="flex items-center gap-2 border-b border-line px-5 py-3.5">
+        <span aria-hidden="true" className="mx-auto mt-2 h-1 w-9 rounded-full bg-text-2/30 sm:hidden" />
+        <div className="flex items-center gap-2 border-b border-line px-5 py-3">
           <h2 className="font-display text-base font-bold">{title}</h2>
           <IconButton label="Close" className="ml-auto -mr-2" onClick={onClose}>
             <X />
@@ -248,6 +254,7 @@ export function ProgressRing({
   stroke = 10,
   children,
   label,
+  color = 'var(--accent)',
 }: {
   value: number
   max: number
@@ -255,6 +262,7 @@ export function ProgressRing({
   stroke?: number
   children?: ReactNode
   label: string
+  color?: string
 }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
@@ -276,12 +284,13 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--accent)"
+          stroke={color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
-          style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+          className="ring-arc"
+          style={{ transition: 'stroke-dashoffset 0.6s ease', color, opacity: pct > 0 ? 1 : 0 }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
@@ -299,7 +308,7 @@ export function Bar({ value, max, label }: { value: number; max: number; label: 
       aria-valuenow={Math.round(value)}
       aria-valuemax={max}
     >
-      <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
+      <div className="bar-fill h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -308,7 +317,7 @@ export function Bar({ value, max, label }: { value: number; max: number; label: 
 export function Stat({ value, unit, label }: { value: ReactNode; unit?: string; label?: string }) {
   return (
     <div>
-      <div className="font-display tabular text-3xl font-extrabold leading-none tracking-tight">
+      <div className="font-display tabular text-[32px] font-extrabold leading-none tracking-tight">
         {value}
         {unit && <span className="ml-1 text-sm font-semibold text-text-2">{unit}</span>}
       </div>
@@ -321,7 +330,7 @@ export function SourceBadge({ source }: { source: DataSource }) {
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+        'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
         source === 'apple_health' ? 'bg-accent-soft text-accent-ink' : 'bg-bg-2 text-text-2',
       )}
     >
@@ -336,9 +345,9 @@ export function Note({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-5 flex items-end gap-3">
+    <header className="mb-6 flex items-end gap-3">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
+        <h1 className="font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-text-2">{subtitle}</p>}
       </div>
       {action && <div className="ml-auto shrink-0">{action}</div>}
