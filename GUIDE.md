@@ -10,6 +10,8 @@ Your app lives at **https://ascend-ten-wheat.vercel.app**. Everything here is fr
 
 ## 2. First-time setup (about 5 minutes)
 
+**Profile** is the round initial in the top-right corner (or in the sidebar on a computer).
+
 1. **Profile → Account & sync:** create an account and sign in. This backs your data up and keeps your
    phone and computer in step. (You can skip this; then data stays only on that device.)
 2. **Profile → Goals and Units:** set your water, sleep, workouts per week and any nutrition targets you want.
@@ -20,12 +22,15 @@ Your app lives at **https://ascend-ten-wheat.vercel.app**. Everything here is fr
 
 ## 3. Everyday use
 
+The round **+** button in the middle of the bottom bar opens **Quick log**: water, workout, cardio, food,
+check-in, sleep and weight in one place.
+
 | To… | Go to |
 |---|---|
 | Check in (mood, energy, focus) | Home → **Today** card, or the clipboard icon at the top |
-| Log water | Home → **Water** card → tap a size |
+| Log water | **+** → tap a water size, or Home → **Water** card |
 | Start a workout | **Training** → Start a workout (or a routine planned for today) |
-| Log a run, walk or ride | **Training → Cardio**, or Home → Workout card → Log cardio |
+| Log a run, walk or ride | **Training → Cardio**, or Home → Today’s workout → Cardio |
 | Log food | **Nutrition** → Add food (search, or pick from My Food List) |
 | Log sleep | Home → **Sleep & recovery** card |
 | Tick off habits | Home → **Habits** card |

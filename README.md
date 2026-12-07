@@ -16,7 +16,7 @@ Built in stages; this README tracks what works today and what is next.
 | 6 | Weekly/monthly reports (Apple Watch app skipped: it needs a paid Apple developer account) | Done |
 | 7 | Full testing & refinement | Done |
 
-**Working in Stage 1:** onboarding, Black/Red and Blue/White themes (+ match-device), sidebar (desktop) / bottom nav (mobile),
+**Working in Stage 1:** onboarding, Midnight/Blue and Blue/White themes (+ match-device), sidebar (desktop) / bottom nav (mobile),
 customisable dashboard (show/hide/reorder cards), water tracking (quick-add sizes, custom amounts, undo, delete, 7-day trend),
 habits (create/rename/reorder/delete, daily check-off), sleep & recovery check-ins (hours, quality, energy, soreness, notes),
 weekly consistency grid, goals and units, reminder schedule,
