@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowUpRight, ChevronRight, Droplet, Flame, HeartPulse, ListChecks, Moon, Plus, Activity, Footprints, Timer, Zap } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CardioSheet } from '../training/Cardio'
 import { formatDistance, formatDuration, isDone, startWorkout, useActiveWorkout } from '../../lib/training'
@@ -45,7 +45,7 @@ export function WorkoutHero({ settings }: { settings: Settings }) {
     title = active.name
     meta = (
       <>
-        <Dot>{(active.exercises ?? []).length} exercises</Dot>
+        <Dot>{plural((active.exercises ?? []).length, 'exercise')}</Dot>
         <Dot>
           <Elapsed since={active.startedAt} />
         </Dot>
@@ -57,8 +57,8 @@ export function WorkoutHero({ settings }: { settings: Settings }) {
     const plannedSets = planned?.exercises.reduce((n, e) => n + e.sets, 0) ?? 0
     meta = planned ? (
       <>
-        <Dot>{planned.exercises.length} exercises</Dot>
-        {plannedSets > 0 && <Dot>{plannedSets} sets</Dot>}
+        <Dot>{plural(planned.exercises.length, 'exercise')}</Dot>
+        {plannedSets > 0 && <Dot>{plural(plannedSets, 'set')}</Dot>}
       </>
     ) : (
       <span className="text-text-2">{done.length ? 'Nice work. Rest and recover.' : 'Nothing planned. Train if you feel like it, rest days count too.'}</span>
@@ -73,7 +73,9 @@ export function WorkoutHero({ settings }: { settings: Settings }) {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-accent-ink">
             <Zap className="size-3.5" /> {kicker}
           </span>
-          <h2 className="mt-3 font-display text-[26px] font-extrabold leading-[1.1] tracking-tight">{title}</h2>
+          <h2 className={`mt-3 font-display font-extrabold leading-[1.1] tracking-tight [overflow-wrap:anywhere] ${title.length > 16 ? 'text-[22px]' : 'text-[26px]'}`}>
+            {breakable(title)}
+          </h2>
           <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px]">{meta}</div>
         </div>
         <GlowRing value={ring.value} max={ring.max} size={118} stroke={10} label={active ? 'Sets completed' : 'Workouts this week'}>
@@ -104,8 +106,8 @@ export function WorkoutHero({ settings }: { settings: Settings }) {
           onClick={async () => navigate(`/training/workout/${active ? active.id : await startWorkout(planned ?? undefined)}`)}
           className="glow flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-full bg-accent pl-5 pr-2 text-[15px] font-bold text-on-accent transition-transform hover:bg-accent-2 active:scale-[0.98]"
         >
-          <span className="flex-1 text-center">{active ? 'Resume workout' : planned ? 'Start workout' : done.length ? 'Start another' : 'Start a workout'}</span>
-          <span className="inline-flex size-9 items-center justify-center rounded-full bg-on-accent text-accent">
+          <span className="flex-1 whitespace-nowrap text-center">{active ? 'Resume workout' : planned ? 'Start workout' : done.length ? 'Start another' : 'Start a workout'}</span>
+          <span className="inline-flex size-9 items-center justify-center rounded-full bg-on-accent text-accent max-[359px]:hidden">
             <ArrowUpRight className="size-[18px]" />
           </span>
         </button>
@@ -115,7 +117,7 @@ export function WorkoutHero({ settings }: { settings: Settings }) {
             onClick={() => setCardio(true)}
             aria-label="Log cardio"
             title="Log cardio"
-            className="surface inline-flex h-[52px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold hover:border-accent/50"
+            className="surface inline-flex h-[52px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold hover:border-accent/50"
           >
             <Plus className="size-4" /> Cardio
           </button>
@@ -128,7 +130,8 @@ export function WorkoutHero({ settings }: { settings: Settings }) {
 
 function doneMeta(w: Workout, s: Settings) {
   const n = (w.exercises ?? []).length
-  return w.kind === 'cardio' ? `${formatDistance(w.distanceKm, s.units.distance)} · ${formatDuration(w.durationMin)}` : `${n} exercise${n === 1 ? '' : 's'} · ${formatDuration(w.durationMin)}`
+  if (w.kind === 'cardio') return [w.distanceKm ? formatDistance(w.distanceKm, s.units.distance) : null, formatDuration(w.durationMin)].filter(Boolean).join(' · ')
+  return `${n} exercise${n === 1 ? '' : 's'} · ${formatDuration(w.durationMin)}`
 }
 
 function Dot({ children }: { children: ReactNode }) {
@@ -389,3 +392,20 @@ function StatTile({ t }: { t: Tile }) {
     </div>
   )
 }
+
+/** Lets long names like "Chest/Triceps/Shoulders" wrap after each slash instead of running under the ring. */
+function breakable(text: string) {
+  const parts = text.split('/')
+  return parts.map((p, i) => (
+    <Fragment key={i}>
+      {p}
+      {i < parts.length - 1 && (
+        <>
+          /<wbr />
+        </>
+      )}
+    </Fragment>
+  ))
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
